@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexun.nexres.data.ThemeMode
 import com.nexun.nexres.ui.MainScreen
@@ -29,11 +28,12 @@ class MainActivity : AppCompatActivity() {
     private val binderDead = Shizuku.OnBinderDeadListener { vm.refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Shizuku.addRequestPermissionResultListener(permListener)
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
-        enableEdgeToEdge()
+
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
             val presets by vm.presets.collectAsStateWithLifecycle()
@@ -44,30 +44,51 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
             LaunchedEffect(dark) {
-                enableEdgeToEdge(
-                    statusBarStyle = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                    navigationBarStyle = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                )
+                val barStyle = if (dark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    )
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
             }
+
             NexResTheme(settings = settings) {
                 MainScreen(
-                    state = state, presets = presets, settings = settings,
+                    state = state,
+                    presets = presets,
+                    settings = settings,
                     onRefresh = vm::refresh,
                     onGrant = { requestShizukuPermission() },
                     onOpenShizuku = { openShizukuApp() },
                     onGetShizuku = { openUrl("https://shizuku.rikka.app/") },
-                    onApply = vm::applyCustom, onReset = vm::reset,
-                    onWidth = vm::setWidth, onHeight = vm::setHeight, onDensity = vm::setDensity,
-                    onPresetName = vm::setPresetName, onSavePreset = vm::savePreset,
-                    onApplyPreset = vm::applyPreset, onDeletePreset = vm::deletePreset,
-                    onStyle = vm::setThemeStyle, onThemeMode = vm::setThemeMode, onAccent = vm::setAccent, onFont = vm::setFont, onLanguage = vm::setLanguage, onDynamicColor = vm::setUseDynamicColor,
+                    onApply = vm::applyCustom,
+                    onReset = vm::reset,
+                    onWidth = vm::setWidth,
+                    onHeight = vm::setHeight,
+                    onDensity = vm::setDensity,
+                    onPresetName = vm::setPresetName,
+                    onSavePreset = vm::savePreset,
+                    onApplyPreset = vm::applyPreset,
+                    onDeletePreset = vm::deletePreset,
+                    onStyle = vm::setThemeStyle,
+                    onThemeMode = vm::setThemeMode,
+                    onAccent = vm::setAccent,
+                    onFont = vm::setFont,
+                    onLanguage = vm::setLanguage,
+                    onDynamicColor = vm::setUseDynamicColor,
                     onConsumeMessage = vm::consumeMessage,
                 )
             }
         }
     }
 
-    override fun onResume() { super.onResume(); vm.refresh() }
+    override fun onResume() {
+        super.onResume()
+        vm.refresh()
+    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -78,11 +99,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestShizukuPermission() {
         try {
-            if (!Shizuku.pingBinder()) { vm.refresh(); return }
-            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { vm.refresh(); return }
-            if (Shizuku.shouldShowRequestPermissionRationale()) { vm.onPermissionResult(false); return }
+            if (!Shizuku.pingBinder()) {
+                vm.refresh()
+                return
+            }
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                vm.refresh()
+                return
+            }
+            if (Shizuku.shouldShowRequestPermissionRationale()) {
+                vm.onPermissionResult(false)
+                return
+            }
             Shizuku.requestPermission(1001)
-        } catch (_: Throwable) { vm.refresh() }
+        } catch (_: Throwable) {
+            vm.refresh()
+        }
     }
 
     private fun openShizukuApp() {
@@ -90,10 +122,15 @@ class MainActivity : AppCompatActivity() {
         val pkgs = listOf("moe.shizuku.privileged.api", "moe.shizuku.manager")
         for (pkg in pkgs) {
             val intent = pm.getLaunchIntentForPackage(pkg)
-            if (intent != null) { runCatching { startActivity(intent) }; return }
+            if (intent != null) {
+                runCatching { startActivity(intent) }
+                return
+            }
         }
         openUrl("https://shizuku.rikka.app/")
     }
 
-    private fun openUrl(url: String) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+    private fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
 }
