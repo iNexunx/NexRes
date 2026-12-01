@@ -41,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -273,6 +274,29 @@ private fun StatusCard(
     onGet: () -> Unit,
 ) {
     val ready = state.backend == Backend.SHIZUKU || state.backend == Backend.ROOT
+    if (state.isInitializing && !ready) {
+        SettingsCard(settings, pad = 14.dp, gap = 8.dp) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.5.dp
+                )
+                Text(
+                    stringResource(R.string.action_refresh),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        return
+    }
+
     val (title, detail, action, fn) = when {
         state.backend == Backend.SHIZUKU -> Quad(R.string.status_shizuku_connected_title, R.string.status_shizuku_connected_detail, null, null)
         state.backend == Backend.ROOT -> Quad(R.string.status_root_title, R.string.status_root_detail, null, null)
