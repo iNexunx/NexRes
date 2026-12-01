@@ -25,8 +25,13 @@ class PresetRepository(context: Context) {
         store.edit { it[KEY] = encode(list) }
     }
 
+    private fun sanitizeName(raw: String): String =
+        raw.replace(SEP, " ").replace(ROW, " ").replace("\r", " ").trim()
+
     private fun encode(list: List<Preset>): String =
-        list.joinToString(ROW) { "${it.name}$SEP${it.width}$SEP${it.height}$SEP${it.density}" }
+        list.joinToString(ROW) { p ->
+            "${sanitizeName(p.name)}$SEP${p.width}$SEP${p.height}$SEP${p.density}"
+        }
 
     private fun decode(raw: String): List<Preset> =
         raw.lineSequence()
@@ -34,10 +39,11 @@ class PresetRepository(context: Context) {
             .mapNotNull { line ->
                 val parts = line.split(SEP)
                 if (parts.size != 4) return@mapNotNull null
-                val width = parts[1].toIntOrNull() ?: return@mapNotNull null
-                val height = parts[2].toIntOrNull() ?: return@mapNotNull null
-                val density = parts[3].toIntOrNull() ?: return@mapNotNull null
-                Preset(parts[0], width, height, density)
+                val name = sanitizeName(parts[0]).ifBlank { return@mapNotNull null }
+                val width = parts[1].toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                val height = parts[2].toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                val density = parts[3].toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                Preset(name, width, height, density)
             }
             .toList()
 }
