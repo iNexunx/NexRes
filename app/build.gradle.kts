@@ -18,21 +18,27 @@ android {
         vectorDrawables { useSupportLibrary = true }
     }
 
-    val envKeystore = System.getenv("KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
-    val envStorePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
-    val envKeyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
-    val envKeyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+    val storeFileProp = System.getenv("KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("KEYSTORE_PATH") as? String)?.takeIf { it.isNotBlank() }
+    val storePasswordProp = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("KEYSTORE_PASSWORD") as? String)?.takeIf { it.isNotBlank() }
+    val keyAliasProp = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("KEY_ALIAS") as? String)?.takeIf { it.isNotBlank() }
+    val keyPasswordProp = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("KEY_PASSWORD") as? String)?.takeIf { it.isNotBlank() }
 
     signingConfigs {
-        create("release") {
-            storeFile = rootProject.file(envKeystore ?: "keystore/Nexun.p12")
-            storeType = "PKCS12"
-            storePassword = envStorePassword ?: "Jorge2027."
-            keyAlias = envKeyAlias ?: "nexun"
-            keyPassword = envKeyPassword ?: envStorePassword ?: "Jorge2027."
-            enableV1Signing = true
-            enableV2Signing = true
-            enableV3Signing = true
+        if (storeFileProp != null && storePasswordProp != null && keyAliasProp != null) {
+            create("release") {
+                storeFile = rootProject.file(storeFileProp)
+                storeType = "PKCS12"
+                storePassword = storePasswordProp
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp ?: storePasswordProp
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
@@ -40,10 +46,15 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
-        debug { applicationIdSuffix = ".debug" }
+        debug {
+            applicationIdSuffix = ".debug"
+        }
     }
 
     compileOptions {
