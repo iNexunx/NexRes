@@ -5,29 +5,45 @@ import com.nexun.nexres.shell.CmdResult
 import com.nexun.nexres.shell.Shell
 
 data class DisplayInfo(
-    val physicalWidth: Int, val physicalHeight: Int, val physicalDensity: Int,
-    val currentWidth: Int, val currentHeight: Int, val currentDensity: Int,
-) { val isOverride: Boolean get() = currentWidth != physicalWidth || currentHeight != physicalHeight || currentDensity != physicalDensity }
+    val physicalWidth: Int,
+    val physicalHeight: Int,
+    val physicalDensity: Int,
+    val currentWidth: Int,
+    val currentHeight: Int,
+    val currentDensity: Int,
+) {
+    val isOverride: Boolean
+        get() = currentWidth != physicalWidth ||
+            currentHeight != physicalHeight ||
+            currentDensity != physicalDensity
+}
 
 object DisplayController {
-    private val sizeRx = Regex("""(\d+)x(\d+)""")
-    private val denRx = Regex("""(\d+)""")
+    private val sizeRx = Regex("""(\d+)\s*x\s*(\d+)""", RegexOption.IGNORE_CASE)
+    private val densityLineRx = Regex("""(?:physical|override)?\s*density\s*[:=]?\s*(\d+)""", RegexOption.IGNORE_CASE)
+    private val anyNumberRx = Regex("""\b(\d{2,4})\b""")
 
     fun read(backend: Backend): DisplayInfo? {
         val size = shellOut(backend, "wm size", "cmd window size")
         val dens = shellOut(backend, "wm density", "cmd window density")
         if (size.isBlank() && dens.isBlank()) return null
+
         val physSize = sizeRx.find(size.substringBefore("Override")) ?: sizeRx.find(size)
         val curSize = sizeRx.findAll(size).lastOrNull() ?: physSize
-        val physDen = denRx.find(dens.substringBefore("Override").substringAfter("density", "")) ?: denRx.find(dens)
-        val curDen = denRx.findAll(dens).lastOrNull() ?: physDen
+
+        val densityMatches = densityLineRx.findAll(dens).mapNotNull { it.groupValues[1].toIntOrNull() }.toList()
+        val physDen = densityMatches.firstOrNull()
+            ?: anyNumberRx.findAll(dens.substringBefore("Override")).lastOrNull()?.groupValues?.get(1)?.toIntOrNull()
+            ?: anyNumberRx.find(dens)?.groupValues?.get(1)?.toIntOrNull()
+        val curDen = densityMatches.lastOrNull() ?: physDen
+
         return DisplayInfo(
             physicalWidth = physSize?.groupValues?.get(1)?.toIntOrNull() ?: 0,
             physicalHeight = physSize?.groupValues?.get(2)?.toIntOrNull() ?: 0,
-            physicalDensity = physDen?.groupValues?.get(1)?.toIntOrNull() ?: 0,
+            physicalDensity = physDen ?: 0,
             currentWidth = curSize?.groupValues?.get(1)?.toIntOrNull() ?: 0,
             currentHeight = curSize?.groupValues?.get(2)?.toIntOrNull() ?: 0,
-            currentDensity = curDen?.groupValues?.get(1)?.toIntOrNull() ?: 0,
+            currentDensity = curDen ?: 0,
         )
     }
 
