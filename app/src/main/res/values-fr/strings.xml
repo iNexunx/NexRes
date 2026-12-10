@@ -141,5 +141,5 @@
     <string name="shizuku_label">Shizuku</string>
     <string name="root_label">Root</string>
     <string name="status_method_active">Méthode active</string>
-    <string name="status_checking">Vérification de l'accès…</string>
+    <string name="status_checking">Vérification de l\'accès…</string>
 </resources>
