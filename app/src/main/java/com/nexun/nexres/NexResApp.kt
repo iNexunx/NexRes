@@ -2,6 +2,7 @@ package com.nexun.nexres
 
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
+import com.nexun.nexres.i18n.LocaleHelper
 
 class NexResApp : Application() {
     override fun onCreate() {
@@ -13,5 +14,8 @@ class NexResApp : Application() {
             else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
         AppCompatDelegate.setDefaultNightMode(mode)
+
+        val lang = prefs.getString("language", LocaleHelper.SYSTEM) ?: LocaleHelper.SYSTEM
+        LocaleHelper.apply(lang)
     }
 }

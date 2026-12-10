@@ -15,13 +15,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -133,7 +136,7 @@ fun MainScreen(
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
@@ -264,17 +267,17 @@ private fun BackendBadge(state: UiState) {
 
         Backend.NONE -> Triple(
             stringResource(R.string.backend_none),
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-            MaterialTheme.colorScheme.onSurfaceVariant
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer
         )
     }
-    Surface(shape = CircleShape, color = bg) {
+    Surface(color = bg, shape = CircleShape) {
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelMedium,
             color = fg,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -301,20 +304,168 @@ private fun DisplayTab(
     onApplyPreset: (Preset) -> Unit,
     onDeletePreset: (Preset) -> Unit,
 ) {
-    val tokens = nexResTokens(settings.themeStyle)
+    val tokens = nexResTokens()
+    val scroll = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(inner)
+            .verticalScroll(scroll)
             .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = tokens.containerPadding, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(tokens.itemSpacing)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        StatusCard(state, settings, onGrant, onOpenShizuku, onGetShizuku)
-        CurrentCard(state, settings)
-        CustomCard(state, settings, onWidth, onHeight, onDensity, onApply, onReset)
-        PresetCard(state, presets, settings, onPresetName, onSavePreset, onApplyPreset, onDeletePreset)
+        StatusCard(state = state, onGrant = onGrant, onOpenShizuku = onOpenShizuku, onGetShizuku = onGetShizuku)
+
+        SectionLabel(
+            icon = { Icon(Icons.Rounded.PhoneAndroid, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
+            text = stringResource(R.string.section_current)
+        )
+        NexusCard {
+            if (state.display != null) {
+                val info = state.display
+                InfoRow(stringResource(R.string.label_physical), "${info.physicalWidth} × ${info.physicalHeight}")
+                InfoRow(stringResource(R.string.label_current), "${info.currentWidth} × ${info.currentHeight}")
+                InfoRow(stringResource(R.string.label_density), "${info.currentDensity} dpi")
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (state.isInitializing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                    Text(
+                        text = stringResource(R.string.status_checking),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        SectionLabel(
+            icon = { Icon(Icons.Rounded.Tune, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
+            text = stringResource(R.string.section_custom)
+        )
+        NexusCard {
+            Text(
+                stringResource(R.string.section_custom_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = state.width,
+                    onValueChange = onWidth,
+                    label = { Text(stringResource(R.string.width), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = MaterialTheme.shapes.medium
+                )
+                OutlinedTextField(
+                    value = state.height,
+                    onValueChange = onHeight,
+                    label = { Text(stringResource(R.string.height), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = MaterialTheme.shapes.medium
+                )
+            }
+            OutlinedTextField(
+                value = state.density,
+                onValueChange = onDensity,
+                label = { Text(stringResource(R.string.density), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = MaterialTheme.shapes.medium
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onApply,
+                    enabled = !state.busy,
+                    modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.size(6.dp))
+                    Text(stringResource(R.string.action_apply), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
+                FilledTonalButton(
+                    onClick = onReset,
+                    enabled = !state.busy,
+                    modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Icon(Icons.Rounded.RestartAlt, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.size(6.dp))
+                    Text(stringResource(R.string.action_reset), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = state.presetName,
+                    onValueChange = onPresetName,
+                    label = { Text(stringResource(R.string.preset_name), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium
+                )
+                FilledTonalButton(
+                    onClick = onSavePreset,
+                    modifier = Modifier.heightIn(min = 46.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Text(stringResource(R.string.action_save), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+
+        SectionLabel(
+            icon = { Icon(Icons.Rounded.CheckCircle, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
+            text = stringResource(R.string.section_presets)
+        )
+        if (presets.isEmpty()) {
+            NexusCard {
+                Text(
+                    stringResource(R.string.presets_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        } else {
+            presets.forEach { p ->
+                PresetRow(
+                    preset = p,
+                    onApply = { onApplyPreset(p) },
+                    onDelete = { onDeletePreset(p) },
+                    shape = tokens.cardShape
+                )
+            }
+        }
         Spacer(Modifier.size(8.dp))
     }
 }
@@ -322,452 +473,120 @@ private fun DisplayTab(
 @Composable
 private fun StatusCard(
     state: UiState,
-    settings: AppSettings,
     onGrant: () -> Unit,
-    onOpen: () -> Unit,
-    onGet: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onGetShizuku: () -> Unit,
 ) {
-    val ready = state.backend == Backend.SHIZUKU || state.backend == Backend.ROOT
-    val checking = state.isInitializing
-
-    val title = when {
-        checking -> R.string.status_checking
-        state.backend == Backend.SHIZUKU -> R.string.status_shizuku_connected_title
-        state.backend == Backend.ROOT -> R.string.status_root_title
-        state.shizuku == ShizukuState.DENIED -> R.string.status_shizuku_denied_title
-        state.shizuku == ShizukuState.STOPPED -> R.string.status_shizuku_stopped_title
-        state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.status_none_title
-        else -> R.string.status_none_title
-    }
-    val detail = when {
-        checking -> R.string.app_tagline
-        state.backend == Backend.SHIZUKU -> R.string.status_shizuku_connected_detail
-        state.backend == Backend.ROOT -> R.string.status_root_detail
-        state.shizuku == ShizukuState.DENIED -> R.string.status_shizuku_denied_detail
-        state.shizuku == ShizukuState.STOPPED -> R.string.status_shizuku_stopped_detail
-        state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.status_none_detail
-        else -> R.string.status_none_detail
+    val (icon, iconTint, titleRes, detailRes) = when {
+        state.backend == Backend.ROOT && state.shizuku == ShizukuState.DENIED ->
+            Quad(Icons.Rounded.WarningAmber, MaterialTheme.colorScheme.tertiary, R.string.status_root_active_title, R.string.status_root_shizuku_denied_detail)
+        state.backend == Backend.ROOT ->
+            Quad(Icons.Rounded.CheckCircle, MaterialTheme.colorScheme.tertiary, R.string.status_root_active_title, R.string.status_root_active_detail)
+        state.shizuku == ShizukuState.READY ->
+            Quad(Icons.Rounded.CheckCircle, MaterialTheme.colorScheme.primary, R.string.status_shizuku_ready_title, R.string.status_shizuku_ready_detail)
+        state.shizuku == ShizukuState.NOT_INSTALLED ->
+            Quad(Icons.Rounded.Info, MaterialTheme.colorScheme.error, R.string.status_shizuku_not_installed_title, R.string.status_shizuku_not_installed_detail)
+        state.shizuku == ShizukuState.STOPPED ->
+            Quad(Icons.Rounded.Info, MaterialTheme.colorScheme.error, R.string.status_shizuku_stopped_title2, R.string.status_shizuku_stopped_detail2)
+        state.shizuku == ShizukuState.DENIED ->
+            Quad(Icons.Rounded.WarningAmber, MaterialTheme.colorScheme.error, R.string.status_shizuku_denied_title2, R.string.status_shizuku_denied_detail2)
+        else ->
+            Quad(Icons.Rounded.Info, MaterialTheme.colorScheme.error, R.string.status_no_access_title, R.string.status_no_access_detail)
     }
 
-    val (actionLabel, action) = when {
-        checking -> null to null
-        state.shizuku == ShizukuState.DENIED -> R.string.action_grant to onGrant
-        state.shizuku == ShizukuState.STOPPED -> R.string.action_open to onOpen
-        state.shizuku == ShizukuState.NOT_INSTALLED && !state.rootAvailable -> R.string.action_get to onGet
-        state.backend == Backend.ROOT && state.shizuku == ShizukuState.STOPPED -> R.string.action_open to onOpen
-        state.backend == Backend.ROOT && state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.action_get to onGet
-        else -> null to null
-    }
-
-    val container = when {
-        ready -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-        checking -> MaterialTheme.colorScheme.surfaceContainer
-        else -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-    }
-
-    SettingsCard(settings, pad = 16.dp, gap = 12.dp, container = container) {
+    NexusCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Surface(
-                shape = CircleShape,
-                color = when {
-                    ready -> MaterialTheme.colorScheme.primaryContainer
-                    checking -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    else -> MaterialTheme.colorScheme.errorContainer
-                }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(iconTint.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
             ) {
-                if (checking) {
-                    Box(modifier = Modifier.padding(10.dp).size(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
-                    }
-                } else {
-                    Icon(
-                        if (ready) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                        contentDescription = null,
-                        tint = if (ready) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(10.dp).size(24.dp)
-                    )
-                }
+                Icon(icon, null, tint = iconTint, modifier = Modifier.size(22.dp))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(title),
+                    stringResource(titleRes),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    stringResource(detail),
+                    stringResource(detailRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (actionLabel != null && action != null) {
-                FilledTonalButton(
-                    onClick = action,
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        stringResource(actionLabel),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            StatusPill(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.active_backend),
-                value = when (state.backend) {
-                    Backend.SHIZUKU -> stringResource(R.string.backend_shizuku)
-                    Backend.ROOT -> stringResource(R.string.backend_root_su)
-                    Backend.NONE -> stringResource(R.string.backend_none)
-                },
-                highlighted = ready
-            )
-            StatusPill(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.shizuku_label),
-                value = shizukuLabel(state.shizuku),
-                highlighted = state.shizuku == ShizukuState.READY
-            )
-            StatusPill(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.root_label),
-                value = stringResource(if (state.rootAvailable) R.string.root_available else R.string.root_unavailable),
-                highlighted = state.rootAvailable
-            )
-        }
-    }
-}
-
-@Composable
-private fun shizukuLabel(state: ShizukuState): String = when (state) {
-    ShizukuState.READY -> stringResource(R.string.shizuku_state_ready)
-    ShizukuState.DENIED -> stringResource(R.string.shizuku_state_denied)
-    ShizukuState.STOPPED -> stringResource(R.string.shizuku_state_stopped)
-    ShizukuState.NOT_INSTALLED -> stringResource(R.string.shizuku_state_not_installed)
-}
-
-@Composable
-private fun StatusPill(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String,
-    highlighted: Boolean,
-) {
-    val bg = if (highlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    val fg = if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = bg,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                value,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = fg,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun CurrentCard(state: UiState, settings: AppSettings) {
-    val info = state.display
-    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
-        Text(
-            stringResource(R.string.section_current_resolution),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatPill(
-                mod = Modifier.weight(1f),
-                label = stringResource(R.string.current_resolution),
-                value = if (info != null) stringResource(R.string.size_format, info.currentWidth, info.currentHeight) else "—"
-            )
-            StatPill(
-                mod = Modifier.weight(1f),
-                label = stringResource(R.string.field_density),
-                value = info?.currentDensity?.let { stringResource(R.string.unit_dpi, it) } ?: "—"
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatPill(
-                mod = Modifier.weight(1f),
-                label = stringResource(R.string.physical),
-                value = if (info != null) stringResource(R.string.size_format, info.physicalWidth, info.physicalHeight) else "—"
-            )
-            StatPill(
-                mod = Modifier.weight(1f),
-                label = stringResource(R.string.mode),
-                value = when {
-                    info == null -> "—"
-                    info.isOverride -> stringResource(R.string.mode_custom)
-                    else -> stringResource(R.string.mode_default)
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatPill(mod: Modifier, label: String, value: String) {
-    Surface(
-        modifier = mod,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                value,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun CustomCard(
-    state: UiState,
-    settings: AppSettings,
-    onWidth: (String) -> Unit,
-    onHeight: (String) -> Unit,
-    onDensity: (String) -> Unit,
-    onApply: () -> Unit,
-    onReset: () -> Unit,
-) {
-    val tokens = nexResTokens(settings.themeStyle)
-    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
-        Text(
-            stringResource(R.string.section_custom_resolution),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallField(state.width, onWidth, R.string.field_width, Modifier.weight(1f), tokens.fieldShape)
-            SmallField(state.height, onHeight, R.string.field_height, Modifier.weight(1f), tokens.fieldShape)
-            SmallField(state.density, onDensity, R.string.field_density, Modifier.weight(1f), tokens.fieldShape)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = onApply,
-                enabled = !state.busy,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.action_apply), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-            }
-            OutlinedButton(
-                onClick = onReset,
-                enabled = !state.busy,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.action_reset), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SmallField(
-    value: String,
-    onValue: (String) -> Unit,
-    label: Int,
-    mod: Modifier,
-    shape: androidx.compose.foundation.shape.CornerBasedShape,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValue,
-        modifier = mod,
-        label = { Text(stringResource(label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = shape
-    )
-}
-
-@Composable
-private fun PresetCard(
-    state: UiState,
-    presets: List<Preset>,
-    settings: AppSettings,
-    onPresetName: (String) -> Unit,
-    onSavePreset: () -> Unit,
-    onApply: (Preset) -> Unit,
-    onDelete: (Preset) -> Unit,
-) {
-    val tokens = nexResTokens(settings.themeStyle)
-    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.presets_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-                Text(
-                    "${presets.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = state.presetName,
-                onValueChange = onPresetName,
-                modifier = Modifier.weight(1f),
-                label = { Text(stringResource(R.string.preset_name_hint), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-                singleLine = true,
-                shape = tokens.fieldShape
-            )
-            FilledTonalButton(
-                onClick = onSavePreset,
-                enabled = !state.busy,
-                shape = CircleShape,
-                modifier = Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
-            ) {
-                Text(stringResource(R.string.action_save), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-            }
-        }
-
-        if (presets.isEmpty()) {
-            Text(
-                stringResource(R.string.presets_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                presets.forEach { p ->
-                    Surface(
-                        onClick = { onApply(p) },
+        when {
+            state.backend == Backend.ROOT && state.shizuku == ShizukuState.DENIED -> {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    FilledTonalButton(
+                        onClick = onGrant,
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (tokens.cardBorder) 0.55f else 0.35f)
-                        )
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = Modifier.heightIn(min = 38.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    p.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    stringResource(R.string.preset_summary, p.width, p.height, p.density),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            IconButton(onClick = { onDelete(p) }, modifier = Modifier.size(36.dp)) {
-                                Icon(
-                                    Icons.Rounded.DeleteOutline,
-                                    contentDescription = stringResource(R.string.action_delete),
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                        Text(
+                            stringResource(R.string.action_grant_shizuku),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
+
+            state.backend != Backend.ROOT && state.shizuku == ShizukuState.NOT_INSTALLED -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionPill(onClick = onGetShizuku, label = stringResource(R.string.action_get_shizuku), primary = true, modifier = Modifier.weight(1f))
+                    ActionPill(onClick = onOpenShizuku, label = stringResource(R.string.action_open_shizuku), primary = false, modifier = Modifier.weight(1f))
+                }
+            }
+
+            state.backend != Backend.ROOT && state.shizuku == ShizukuState.STOPPED -> {
+                ActionPill(onClick = onOpenShizuku, label = stringResource(R.string.action_open_shizuku), primary = true, modifier = Modifier.fillMaxWidth())
+            }
+
+            state.backend != Backend.ROOT && state.shizuku == ShizukuState.DENIED -> {
+                ActionPill(onClick = onGrant, label = stringResource(R.string.action_grant), primary = true, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+@Composable
+private fun ActionPill(onClick: () -> Unit, label: String, primary: Boolean, modifier: Modifier = Modifier) {
+    if (primary) {
+        Button(
+            onClick = onClick,
+            modifier = modifier.heightIn(min = 42.dp),
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier.heightIn(min = 42.dp),
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -783,119 +602,73 @@ private fun SettingsTab(
     onLanguage: (String) -> Unit,
     onDynamicColor: (Boolean) -> Unit,
 ) {
-    val tokens = nexResTokens(settings.themeStyle)
+    val tokens = nexResTokens()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(inner)
-            .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = tokens.containerPadding, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(tokens.itemSpacing)
+            .imePadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
-            Text(
-                stringResource(R.string.section_appearance),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            SectionLabel(R.string.theme_style)
+        SectionLabel(icon = { Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_appearance))
+        NexusCard {
+            Text(stringResource(R.string.section_ui_style), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoicePill(stringResource(R.string.style_material), settings.themeStyle == ThemeStyle.MATERIAL, Modifier.weight(1f)) { onStyle(ThemeStyle.MATERIAL) }
-                ChoicePill(stringResource(R.string.style_miuix), settings.themeStyle == ThemeStyle.MIUIX, Modifier.weight(1f)) { onStyle(ThemeStyle.MIUIX) }
+                ChoicePill(stringResource(R.string.style_material), settings.themeStyle == ThemeStyle.MATERIAL, { onStyle(ThemeStyle.MATERIAL) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.style_miuix), settings.themeStyle == ThemeStyle.MIUIX, { onStyle(ThemeStyle.MIUIX) }, Modifier.weight(1f))
             }
 
-            SectionLabel(R.string.theme_mode)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChoicePill(stringResource(R.string.mode_system), settings.themeMode == ThemeMode.SYSTEM, Modifier.weight(1f)) { onThemeMode(ThemeMode.SYSTEM) }
-                    ChoicePill(stringResource(R.string.mode_light), settings.themeMode == ThemeMode.LIGHT, Modifier.weight(1f)) { onThemeMode(ThemeMode.LIGHT) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChoicePill(stringResource(R.string.mode_dark), settings.themeMode == ThemeMode.DARK, Modifier.weight(1f)) { onThemeMode(ThemeMode.DARK) }
-                    ChoicePill(stringResource(R.string.mode_amoled), settings.themeMode == ThemeMode.AMOLED, Modifier.weight(1f)) { onThemeMode(ThemeMode.AMOLED) }
-                }
+            Text(stringResource(R.string.section_theme_mode), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoicePill(stringResource(R.string.mode_system), settings.themeMode == ThemeMode.SYSTEM, { onThemeMode(ThemeMode.SYSTEM) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.mode_light), settings.themeMode == ThemeMode.LIGHT, { onThemeMode(ThemeMode.LIGHT) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.mode_dark), settings.themeMode == ThemeMode.DARK, { onThemeMode(ThemeMode.DARK) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.mode_amoled), settings.themeMode == ThemeMode.AMOLED, { onThemeMode(ThemeMode.AMOLED) }, Modifier.weight(1f))
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(R.string.dynamic_color),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Switch(checked = settings.useDynamicColor, onCheckedChange = onDynamicColor)
-                }
+            Text(stringResource(R.string.section_typography), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoicePill(stringResource(R.string.font_choice_system), settings.font == FontChoice.SYSTEM, { onFont(FontChoice.SYSTEM) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.font_choice_sans), settings.font == FontChoice.SANS, { onFont(FontChoice.SANS) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.font_choice_serif), settings.font == FontChoice.SERIF, { onFont(FontChoice.SERIF) }, Modifier.weight(1f))
+                ChoicePill(stringResource(R.string.font_choice_mono), settings.font == FontChoice.MONO, { onFont(FontChoice.MONO) }, Modifier.weight(1f))
             }
 
-            SectionLabel(R.string.accent_color)
+            val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Accent.entries.forEach { a ->
-                    val swatchColor = accentColor(a)
-                    val selected = settings.accent == a
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(swatchColor)
-                            .border(
-                                width = if (selected) 2.5.dp else 1.dp,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
-                                shape = CircleShape
-                            )
-                            .clickable(role = Role.RadioButton, onClick = { onAccent(a) }),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (selected) {
-                            Icon(Icons.Rounded.Check, contentDescription = a.name, tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.dynamic_color), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.dynamic_color_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                Switch(checked = settings.useDynamicColor && supportsDynamic, onCheckedChange = onDynamicColor, enabled = supportsDynamic)
             }
 
-            SectionLabel(R.string.section_typography)
-            val fonts = listOf(
-                FontChoice.SYSTEM to R.string.font_choice_system,
-                FontChoice.SANS to R.string.font_choice_sans,
-                FontChoice.SERIF to R.string.font_choice_serif,
-                FontChoice.MONO to R.string.font_choice_mono
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                fonts.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (choice, labelRes) ->
-                            ChoicePill(
-                                label = stringResource(labelRes),
-                                selected = settings.font == choice,
-                                modifier = Modifier.weight(1f),
-                                onClick = { onFont(choice) }
-                            )
+            Text(stringResource(R.string.section_accent), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            val accents = Accent.entries
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                accents.chunked(7).forEach { rowItems ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rowItems.forEach { a ->
+                            val c = AccentPalettes[a]?.primary ?: MaterialTheme.colorScheme.primary
+                            AccentDot(color = c, selected = settings.accent == a, onClick = { onAccent(a) })
                         }
                     }
                 }
             }
         }
 
-        SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
-            SectionLabel(R.string.section_language)
+        SectionLabel(icon = { Icon(Icons.Rounded.Info, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_language))
+        NexusCard {
             val langs = listOf(
                 "system" to R.string.lang_system,
-                "es" to R.string.lang_es,
                 "en" to R.string.lang_en,
+                "es" to R.string.lang_es,
                 "pt" to R.string.lang_pt,
                 "fr" to R.string.lang_fr,
                 "de" to R.string.lang_de,
@@ -905,147 +678,138 @@ private fun SettingsTab(
                 "hi" to R.string.lang_hi,
                 "ja" to R.string.lang_ja,
                 "ko" to R.string.lang_ko,
-                "zh-CN" to R.string.lang_zh
+                "zh-CN" to R.string.lang_zh,
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                langs.chunked(3).forEach { row ->
+                langs.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (tag, label) ->
-                            ChoicePill(
-                                label = stringResource(label),
-                                selected = settings.language == tag,
-                                modifier = Modifier.weight(1f),
-                                onClick = { onLanguage(tag) }
-                            )
+                        row.forEach { (tag, labelRes) ->
+                            ChoicePill(stringResource(labelRes), settings.language == tag, { onLanguage(tag) }, Modifier.weight(1f))
                         }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
 
-        SettingsCard(settings, pad = 16.dp, gap = 8.dp) {
-            Text(
-                stringResource(R.string.about_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Text(
-                    stringResource(R.string.app_name) + " v1.0.0 · Nexun",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(
-                "github.com/iNexunx/NexRes",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
+        SectionLabel(icon = { Icon(Icons.Rounded.Info, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_about))
+        NexusCard {
+            AboutRow(stringResource(R.string.about_app), stringResource(R.string.app_name))
+            AboutRow(stringResource(R.string.about_developer), "Nexun")
+            AboutRow(stringResource(R.string.about_version), "1.0.0")
         }
         Spacer(Modifier.size(8.dp))
     }
 }
 
 @Composable
-private fun SectionLabel(res: Int) {
-    Text(
-        stringResource(res),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Ellipsis
-    )
+private fun SectionLabel(icon: @Composable () -> Unit, text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 2.dp, start = 4.dp)
+    ) {
+        icon()
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable
-private fun SettingsCard(
-    settings: AppSettings,
-    pad: Dp = 14.dp,
-    gap: Dp = 10.dp,
-    container: Color = MaterialTheme.colorScheme.surfaceContainer,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val t = nexResTokens(settings.themeStyle)
+private fun NexusCard(content: @Composable ColumnScope.() -> Unit) {
+    val tokens = nexResTokens()
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = t.cardShape,
-        colors = CardDefaults.cardColors(containerColor = container),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (t.cardBorder) 0.7f else 0.35f)
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = tokens.cardShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
     ) {
-        Column(
-            modifier = Modifier.padding(pad),
-            verticalArrangement = Arrangement.spacedBy(gap),
-            content = content
-        )
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
 @Composable
-private fun ChoicePill(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        label = "pillBg"
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "pillFg"
-    )
-    val borderColor = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+private fun InfoRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Spacer(Modifier.size(8.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
+}
 
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 40.dp),
-        shape = CircleShape,
-        color = bgColor,
-        border = BorderStroke(1.dp, borderColor)
+@Composable
+private fun PresetRow(preset: Preset, onApply: () -> Unit, onDelete: () -> Unit, shape: androidx.compose.ui.graphics.Shape) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = shape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f))
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = contentColor,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(preset.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text("${preset.width}×${preset.height} · ${preset.density}dpi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            }
+            FilledTonalButton(onClick = onApply, shape = CircleShape, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp), modifier = Modifier.heightIn(min = 36.dp)) {
+                Text(stringResource(R.string.action_apply), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete_preset), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
 
 @Composable
-private fun accentColor(a: Accent): Color {
-    return if (a == Accent.DEFAULT) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        (AccentPalettes[a.name] ?: AccentPalettes.getValue("BLUE")).seed
+private fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pillBg")
+    val fg by animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, label = "pillFg")
+    val border = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+    Box(
+        modifier = modifier
+            .heightIn(min = 40.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .border(1.dp, border, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = fg, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun AccentDot(color: Color, selected: Boolean, onClick: () -> Unit) {
+    val border = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(BorderStroke(2.dp, border), CircleShape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun AboutRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Spacer(Modifier.size(8.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

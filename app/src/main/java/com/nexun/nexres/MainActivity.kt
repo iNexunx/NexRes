@@ -2,6 +2,7 @@ package com.nexun.nexres
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -11,14 +12,21 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexun.nexres.data.ThemeMode
 import com.nexun.nexres.ui.MainScreen
 import com.nexun.nexres.ui.theme.NexResTheme
 import rikka.shizuku.Shizuku
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private val vm: MainViewModel by viewModels()
@@ -44,12 +52,13 @@ class MainActivity : AppCompatActivity() {
             val state by vm.state.collectAsStateWithLifecycle()
             val presets by vm.presets.collectAsStateWithLifecycle()
             val settings by vm.settings.collectAsStateWithLifecycle()
+
             val dark = when (settings.themeMode) {
                 ThemeMode.DARK, ThemeMode.AMOLED -> true
                 ThemeMode.LIGHT -> false
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
-            LaunchedEffect(dark, settings.themeStyle) {
+            LaunchedEffect(dark, settings.themeMode, settings.themeStyle) {
                 val bg = resolveBackgroundColor(dark, settings.themeMode == ThemeMode.AMOLED, settings.themeStyle)
                 window.decorView.setBackgroundColor(bg)
                 val barStyle = if (dark) {
@@ -60,32 +69,41 @@ class MainActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
             }
 
-            NexResTheme(settings = settings) {
-                MainScreen(
-                    state = state,
-                    presets = presets,
-                    settings = settings,
-                    onRefresh = { vm.refresh(force = true) },
-                    onGrant = { requestShizukuPermission() },
-                    onOpenShizuku = { openShizukuApp() },
-                    onGetShizuku = { openUrl("https://shizuku.rikka.app/") },
-                    onApply = vm::applyCustom,
-                    onReset = vm::reset,
-                    onWidth = vm::setWidth,
-                    onHeight = vm::setHeight,
-                    onDensity = vm::setDensity,
-                    onPresetName = vm::setPresetName,
-                    onSavePreset = vm::savePreset,
-                    onApplyPreset = vm::applyPreset,
-                    onDeletePreset = vm::deletePreset,
-                    onStyle = vm::setThemeStyle,
-                    onThemeMode = vm::setThemeMode,
-                    onAccent = vm::setAccent,
-                    onFont = vm::setFont,
-                    onLanguage = vm::setLanguage,
-                    onDynamicColor = vm::setUseDynamicColor,
-                    onConsumeMessage = vm::consumeMessage,
-                )
+            val localizedContext = rememberLocalizedContext(settings.language)
+            val locale = if (settings.language == "system" || settings.language.isBlank()) java.util.Locale.getDefault() else java.util.Locale.forLanguageTag(settings.language)
+            val layoutDirection = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalLayoutDirection provides layoutDirection,
+            ) {
+                NexResTheme(settings = settings) {
+                    MainScreen(
+                        state = state,
+                        presets = presets,
+                        settings = settings,
+                        onRefresh = { vm.refresh(force = true) },
+                        onGrant = { requestShizukuPermission() },
+                        onOpenShizuku = { openShizukuApp() },
+                        onGetShizuku = { openUrl("https://shizuku.rikka.app/") },
+                        onApply = vm::applyCustom,
+                        onReset = vm::reset,
+                        onWidth = vm::setWidth,
+                        onHeight = vm::setHeight,
+                        onDensity = vm::setDensity,
+                        onPresetName = vm::setPresetName,
+                        onSavePreset = vm::savePreset,
+                        onApplyPreset = vm::applyPreset,
+                        onDeletePreset = vm::deletePreset,
+                        onStyle = vm::setThemeStyle,
+                        onThemeMode = vm::setThemeMode,
+                        onAccent = vm::setAccent,
+                        onFont = vm::setFont,
+                        onLanguage = vm::setLanguage,
+                        onDynamicColor = vm::setUseDynamicColor,
+                        onConsumeMessage = vm::consumeMessage,
+                    )
+                }
             }
         }
     }
@@ -111,20 +129,16 @@ class MainActivity : AppCompatActivity() {
     private fun requestShizukuPermission() {
         try {
             if (!Shizuku.pingBinder()) {
-                vm.refresh(force = true)
+                vm.reportShizukuNotReady()
                 return
             }
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
                 vm.refresh(force = true)
                 return
             }
-            if (Shizuku.shouldShowRequestPermissionRationale()) {
-                vm.onPermissionResult(false)
-                return
-            }
             Shizuku.requestPermission(1001)
         } catch (_: Throwable) {
-            vm.refresh(force = true)
+            vm.reportShizukuNotReady()
         }
     }
 
@@ -176,6 +190,24 @@ class MainActivity : AppCompatActivity() {
             style == com.nexun.nexres.data.ThemeStyle.MIUIX && !dark -> Color.parseColor("#F1F2F4")
             dark -> Color.parseColor("#101319")
             else -> Color.parseColor("#F6F7FB")
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun rememberLocalizedContext(languageTag: String): android.content.Context {
+    val base = LocalContext.current
+    val baseConfig = LocalConfiguration.current
+    return remember(languageTag, baseConfig) {
+        if (languageTag == "system" || languageTag.isBlank()) {
+            base
+        } else {
+            val locale = java.util.Locale.forLanguageTag(languageTag)
+            java.util.Locale.setDefault(locale)
+            val config = Configuration(base.resources.configuration)
+            config.setLocale(locale)
+            config.setLayoutDirection(locale)
+            base.createConfigurationContext(config)
         }
     }
 }

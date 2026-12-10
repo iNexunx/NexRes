@@ -15,7 +15,6 @@ import com.nexun.nexres.data.ThemeMode
 import com.nexun.nexres.data.ThemeStyle
 import com.nexun.nexres.display.DisplayController
 import com.nexun.nexres.display.DisplayInfo
-import com.nexun.nexres.i18n.LocaleHelper
 import com.nexun.nexres.shell.CmdResult
 import com.nexun.nexres.shell.Shell
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +56,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var refreshJob: Job? = null
 
     private val cachedDisplay = loadLastDisplay()
+    private val cachedStatus = loadLastStatus()
     private val _state = MutableStateFlow(
         UiState(
+            backend = cachedStatus.backend,
+            shizuku = cachedStatus.shizuku,
+            rootAvailable = cachedStatus.rootAvailable,
             display = cachedDisplay,
             isInitializing = true,
             width = cachedDisplay?.currentWidth?.takeIf { it > 0 }?.toString().orEmpty(),
@@ -95,6 +98,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { s ->
                 val resolvedDisplay = info ?: s.display
                 saveLastDisplay(resolvedDisplay)
+                saveLastStatus(status)
                 val w = s.width.ifBlank { resolvedDisplay?.currentWidth?.takeIf { it > 0 }?.toString().orEmpty() }
                 val h = s.height.ifBlank { resolvedDisplay?.currentHeight?.takeIf { it > 0 }?.toString().orEmpty() }
                 val d = s.density.ifBlank { resolvedDisplay?.currentDensity?.takeIf { it > 0 }?.toString().orEmpty() }
@@ -119,6 +123,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 message = UiMessage(res = if (granted) R.string.msg_perm_granted else R.string.msg_perm_denied)
             )
         }
+        refresh(force = true)
+    }
+
+    fun reportShizukuNotReady() {
+        _state.update { it.copy(message = UiMessage(res = R.string.msg_shizuku_not_ready)) }
         refresh(force = true)
     }
 
@@ -202,7 +211,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLanguage(tag: String) {
         viewModelScope.launch { settingsStore.setLanguage(tag) }
-        LocaleHelper.apply(tag)
+        bootPrefs.edit().putString("language", tag).apply()
+        // UI updates reactively via CompositionLocal; locale is applied on next launch to avoid recreate/flash.
     }
 
     private fun saveLastDisplay(info: DisplayInfo?) {
@@ -238,6 +248,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val rootAvailable: Boolean,
     )
 
+    private fun saveLastStatus(status: Status) {
+        bootPrefs.edit()
+            .putString("backend", status.backend.name)
+            .putString("shizuku_state", status.shizuku.name)
+            .putBoolean("root_available", status.rootAvailable)
+            .apply()
+    }
+
+    private fun loadLastStatus(): Status {
+        val backend = runCatching {
+            Backend.valueOf(bootPrefs.getString("backend", Backend.NONE.name) ?: Backend.NONE.name)
+        }.getOrDefault(Backend.NONE)
+        val shizuku = runCatching {
+            ShizukuState.valueOf(bootPrefs.getString("shizuku_state", ShizukuState.STOPPED.name) ?: ShizukuState.STOPPED.name)
+        }.getOrDefault(ShizukuState.STOPPED)
+        val rootAvailable = bootPrefs.getBoolean("root_available", false)
+        return Status(backend = backend, shizuku = shizuku, rootAvailable = rootAvailable)
+    }
+
     private fun runCommand(
         resOk: Int,
         okArgs: List<Any> = emptyList(),
@@ -250,6 +279,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val shizuku = status.shizuku
             val rootAvailable = status.rootAvailable
             if (backend == Backend.NONE) {
+                saveLastStatus(status)
                 _state.update {
                     it.copy(
                         isInitializing = false,
@@ -272,6 +302,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val finalBackend = if (final !== result) Backend.ROOT else backend
             val info = withContext(Dispatchers.IO) { DisplayController.read(finalBackend) }
             val finalStatus = withContext(Dispatchers.IO) { detectStatus() }
+            saveLastStatus(finalStatus)
 
             _state.update {
                 val resolvedDisplay = info ?: it.display
