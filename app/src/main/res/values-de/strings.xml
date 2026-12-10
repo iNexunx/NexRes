@@ -11,7 +11,7 @@
     <string name="status_shizuku_stopped_title">Shizuku gestoppt</string>
     <string name="status_shizuku_stopped_detail">Shizuku-Dienst starten</string>
     <string name="status_root_title">Root aktiv</string>
-    <string name="status_root_detail">Befehle als Superuser</string>
+    <string name="status_root_detail">Befehle über Superuser (su) · Shizuku nicht aktiv</string>
     <string name="status_none_title">Kein privilegierter Zugriff</string>
     <string name="status_none_detail">Shizuku oder Root verwenden</string>
     <string name="action_grant">Gewähren</string>
@@ -124,4 +124,22 @@
     <string name="section_custom_resolution">Benutzerdefinierte Auflösung</string>
     <string name="preset_summary">%1$d×%2$d · %3$d dpi</string>
     <string name="more_presets">+%1$d weitere</string>
+    <string name="section_typography">Typografie</string>
+    <string name="font_choice_system">System</string>
+    <string name="font_choice_sans">Sans</string>
+    <string name="font_choice_serif">Serif</string>
+    <string name="font_choice_mono">Mono</string>
+    <string name="backend_none">Keine</string>
+    <string name="backend_root_su">ROOT (SU)</string>
+    <string name="active_backend">Aktive Methode</string>
+    <string name="root_available">Root verfügbar</string>
+    <string name="root_unavailable">Root nicht verfügbar</string>
+    <string name="shizuku_state_ready">Bereit</string>
+    <string name="shizuku_state_denied">Verweigert</string>
+    <string name="shizuku_state_stopped">Gestoppt</string>
+    <string name="shizuku_state_not_installed">Nicht installiert</string>
+    <string name="shizuku_label">Shizuku</string>
+    <string name="root_label">Root</string>
+    <string name="status_method_active">Aktive Methode</string>
+    <string name="status_checking">Zugriff wird geprüft…</string>
 </resources>

@@ -1,4 +1,4 @@
-name: Build APK
+name: build apk
 
 on:
   push:
@@ -30,9 +30,11 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
+          if [ -n "${KEYSTORE_B64:-}" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            if [ -f "$RUNNER_TEMP/release.p12" ]; then
+              echo "KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            fi
           elif [ -f "$GITHUB_WORKSPACE/keystore/Nexun.p12" ]; then
             echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/keystore/Nexun.p12" >> "$GITHUB_ENV"
           fi

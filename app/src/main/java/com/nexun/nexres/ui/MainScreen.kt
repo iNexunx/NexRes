@@ -146,10 +146,13 @@ fun MainScreen(
                         stringResource(R.string.app_name),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 },
                 actions = {
+                    BackendBadge(state = state)
+                    Spacer(Modifier.size(8.dp))
                     Surface(
                         onClick = onRefresh,
                         shape = CircleShape,
@@ -162,6 +165,7 @@ fun MainScreen(
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
+                    Spacer(Modifier.size(4.dp))
                 }
             )
         },
@@ -181,14 +185,28 @@ fun MainScreen(
                     selected = tab == 0,
                     onClick = { tab = 0 },
                     icon = { Icon(Icons.Rounded.PhoneAndroid, null) },
-                    label = { Text(stringResource(R.string.tab_display), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            stringResource(R.string.tab_display),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     colors = navColors
                 )
                 NavigationBarItem(
                     selected = tab == 1,
                     onClick = { tab = 1 },
                     icon = { Icon(Icons.Rounded.Settings, null) },
-                    label = { Text(stringResource(R.string.tab_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            stringResource(R.string.tab_settings),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     colors = navColors
                 )
             }
@@ -230,6 +248,41 @@ fun MainScreen(
 }
 
 @Composable
+private fun BackendBadge(state: UiState) {
+    val (label, bg, fg) = when (state.backend) {
+        Backend.SHIZUKU -> Triple(
+            stringResource(R.string.backend_shizuku),
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
+        )
+
+        Backend.ROOT -> Triple(
+            stringResource(R.string.backend_root_su),
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer
+        )
+
+        Backend.NONE -> Triple(
+            stringResource(R.string.backend_none),
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    Surface(shape = CircleShape, color = bg) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = fg,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
 private fun DisplayTab(
     inner: PaddingValues,
     state: UiState,
@@ -262,6 +315,7 @@ private fun DisplayTab(
         CurrentCard(state, settings)
         CustomCard(state, settings, onWidth, onHeight, onDensity, onApply, onReset)
         PresetCard(state, presets, settings, onPresetName, onSavePreset, onApplyPreset, onDeletePreset)
+        Spacer(Modifier.size(8.dp))
     }
 }
 
@@ -274,61 +328,77 @@ private fun StatusCard(
     onGet: () -> Unit,
 ) {
     val ready = state.backend == Backend.SHIZUKU || state.backend == Backend.ROOT
-    if (state.isInitializing && !ready) {
-        SettingsCard(settings, pad = 14.dp, gap = 8.dp) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.5.dp
-                )
-                Text(
-                    stringResource(R.string.action_refresh),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        return
+    val checking = state.isInitializing
+
+    val title = when {
+        checking -> R.string.status_checking
+        state.backend == Backend.SHIZUKU -> R.string.status_shizuku_connected_title
+        state.backend == Backend.ROOT -> R.string.status_root_title
+        state.shizuku == ShizukuState.DENIED -> R.string.status_shizuku_denied_title
+        state.shizuku == ShizukuState.STOPPED -> R.string.status_shizuku_stopped_title
+        state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.status_none_title
+        else -> R.string.status_none_title
+    }
+    val detail = when {
+        checking -> R.string.app_tagline
+        state.backend == Backend.SHIZUKU -> R.string.status_shizuku_connected_detail
+        state.backend == Backend.ROOT -> R.string.status_root_detail
+        state.shizuku == ShizukuState.DENIED -> R.string.status_shizuku_denied_detail
+        state.shizuku == ShizukuState.STOPPED -> R.string.status_shizuku_stopped_detail
+        state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.status_none_detail
+        else -> R.string.status_none_detail
     }
 
-    val (title, detail, action, fn) = when {
-        state.backend == Backend.SHIZUKU -> Quad(R.string.status_shizuku_connected_title, R.string.status_shizuku_connected_detail, null, null)
-        state.backend == Backend.ROOT -> Quad(R.string.status_root_title, R.string.status_root_detail, null, null)
-        state.shizuku == ShizukuState.DENIED -> Quad(R.string.status_shizuku_denied_title, R.string.status_shizuku_denied_detail, R.string.action_grant, onGrant)
-        state.shizuku == ShizukuState.STOPPED -> Quad(R.string.status_shizuku_stopped_title, R.string.status_shizuku_stopped_detail, R.string.action_open, onOpen)
-        state.shizuku == ShizukuState.NOT_INSTALLED -> Quad(R.string.status_none_title, R.string.status_none_detail, R.string.action_get, onGet)
-        else -> Quad(R.string.status_none_title, R.string.status_none_detail, R.string.action_open, onOpen)
+    val (actionLabel, action) = when {
+        checking -> null to null
+        state.shizuku == ShizukuState.DENIED -> R.string.action_grant to onGrant
+        state.shizuku == ShizukuState.STOPPED -> R.string.action_open to onOpen
+        state.shizuku == ShizukuState.NOT_INSTALLED && !state.rootAvailable -> R.string.action_get to onGet
+        state.backend == Backend.ROOT && state.shizuku == ShizukuState.STOPPED -> R.string.action_open to onOpen
+        state.backend == Backend.ROOT && state.shizuku == ShizukuState.NOT_INSTALLED -> R.string.action_get to onGet
+        else -> null to null
     }
 
-    SettingsCard(settings, pad = 14.dp, gap = 8.dp) {
+    val container = when {
+        ready -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        checking -> MaterialTheme.colorScheme.surfaceContainer
+        else -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+    }
+
+    SettingsCard(settings, pad = 16.dp, gap = 12.dp, container = container) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
                 shape = CircleShape,
-                color = if (ready) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
+                color = when {
+                    ready -> MaterialTheme.colorScheme.primaryContainer
+                    checking -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    else -> MaterialTheme.colorScheme.errorContainer
+                }
             ) {
-                Icon(
-                    if (ready) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                    contentDescription = null,
-                    tint = if (ready) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(8.dp).size(20.dp)
-                )
+                if (checking) {
+                    Box(modifier = Modifier.padding(10.dp).size(24.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
+                    }
+                } else {
+                    Icon(
+                        if (ready) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+                        contentDescription = null,
+                        tint = if (ready) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(10.dp).size(24.dp)
+                    )
+                }
             }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     stringResource(title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
@@ -339,52 +409,139 @@ private fun StatusCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (action != null && fn != null) {
+            if (actionLabel != null && action != null) {
                 FilledTonalButton(
-                    onClick = fn,
+                    onClick = action,
                     shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    Text(stringResource(action), maxLines = 1, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(actionLabel),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            StatusPill(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.active_backend),
+                value = when (state.backend) {
+                    Backend.SHIZUKU -> stringResource(R.string.backend_shizuku)
+                    Backend.ROOT -> stringResource(R.string.backend_root_su)
+                    Backend.NONE -> stringResource(R.string.backend_none)
+                },
+                highlighted = ready
+            )
+            StatusPill(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.shizuku_label),
+                value = shizukuLabel(state.shizuku),
+                highlighted = state.shizuku == ShizukuState.READY
+            )
+            StatusPill(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.root_label),
+                value = stringResource(if (state.rootAvailable) R.string.root_available else R.string.root_unavailable),
+                highlighted = state.rootAvailable
+            )
         }
     }
 }
 
-private data class Quad(val a: Int, val b: Int, val c: Int?, val d: (() -> Unit)?)
+@Composable
+private fun shizukuLabel(state: ShizukuState): String = when (state) {
+    ShizukuState.READY -> stringResource(R.string.shizuku_state_ready)
+    ShizukuState.DENIED -> stringResource(R.string.shizuku_state_denied)
+    ShizukuState.STOPPED -> stringResource(R.string.shizuku_state_stopped)
+    ShizukuState.NOT_INSTALLED -> stringResource(R.string.shizuku_state_not_installed)
+}
+
+@Composable
+private fun StatusPill(
+    modifier: Modifier = Modifier,
+    label: String,
+    value: String,
+    highlighted: Boolean,
+) {
+    val bg = if (highlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = bg,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = fg,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
 
 @Composable
 private fun CurrentCard(state: UiState, settings: AppSettings) {
     val info = state.display
-    SettingsCard(settings, pad = 14.dp, gap = 10.dp) {
+    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
         Text(
             stringResource(R.string.section_current_resolution),
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatPill(
                 mod = Modifier.weight(1f),
                 label = stringResource(R.string.current_resolution),
-                value = if (info != null) stringResource(R.string.size_format, info.currentWidth, info.currentHeight) else "-"
+                value = if (info != null) stringResource(R.string.size_format, info.currentWidth, info.currentHeight) else "—"
             )
             StatPill(
                 mod = Modifier.weight(1f),
                 label = stringResource(R.string.field_density),
-                value = info?.currentDensity?.let { stringResource(R.string.unit_dpi, it) } ?: "-"
+                value = info?.currentDensity?.let { stringResource(R.string.unit_dpi, it) } ?: "—"
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatPill(
                 mod = Modifier.weight(1f),
                 label = stringResource(R.string.physical),
-                value = if (info != null) stringResource(R.string.size_format, info.physicalWidth, info.physicalHeight) else "-"
+                value = if (info != null) stringResource(R.string.size_format, info.physicalWidth, info.physicalHeight) else "—"
             )
             StatPill(
                 mod = Modifier.weight(1f),
                 label = stringResource(R.string.mode),
-                value = stringResource(if (info?.isOverride == true) R.string.mode_custom else R.string.mode_default)
+                value = when {
+                    info == null -> "—"
+                    info.isOverride -> stringResource(R.string.mode_custom)
+                    else -> stringResource(R.string.mode_default)
+                }
             )
         }
     }
@@ -407,6 +564,7 @@ private fun StatPill(mod: Modifier, label: String, value: String) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
@@ -414,6 +572,7 @@ private fun StatPill(mod: Modifier, label: String, value: String) {
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -431,11 +590,14 @@ private fun CustomCard(
     onReset: () -> Unit,
 ) {
     val tokens = nexResTokens(settings.themeStyle)
-    SettingsCard(settings, pad = 14.dp, gap = 10.dp) {
+    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
         Text(
             stringResource(R.string.section_custom_resolution),
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallField(state.width, onWidth, R.string.field_width, Modifier.weight(1f), tokens.fieldShape)
@@ -446,7 +608,7 @@ private fun CustomCard(
             Button(
                 onClick = onApply,
                 enabled = !state.busy,
-                modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -456,19 +618,19 @@ private fun CustomCard(
             ) {
                 Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.action_apply), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_apply), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             }
             OutlinedButton(
                 onClick = onReset,
                 enabled = !state.busy,
-                modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = CircleShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.action_reset), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.action_reset), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -486,7 +648,7 @@ private fun SmallField(
         value = value,
         onValueChange = onValue,
         modifier = mod,
-        label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(stringResource(label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         shape = shape
@@ -504,7 +666,7 @@ private fun PresetCard(
     onDelete: (Preset) -> Unit,
 ) {
     val tokens = nexResTokens(settings.themeStyle)
-    SettingsCard(settings, pad = 14.dp, gap = 10.dp) {
+    SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -513,18 +675,20 @@ private fun PresetCard(
             Text(
                 stringResource(R.string.presets_title),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(
                     "${presets.size}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -537,7 +701,7 @@ private fun PresetCard(
                 value = state.presetName,
                 onValueChange = onPresetName,
                 modifier = Modifier.weight(1f),
-                label = { Text(stringResource(R.string.preset_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(R.string.preset_name_hint), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 shape = tokens.fieldShape
             )
@@ -548,7 +712,7 @@ private fun PresetCard(
                 modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
             ) {
-                Text(stringResource(R.string.action_save), maxLines = 1, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_save), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -559,10 +723,7 @@ private fun PresetCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 presets.forEach { p ->
                     Surface(
                         onClick = { onApply(p) },
@@ -574,9 +735,7 @@ private fun PresetCard(
                         )
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
@@ -585,6 +744,7 @@ private fun PresetCard(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
@@ -592,13 +752,11 @@ private fun PresetCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            IconButton(
-                                onClick = { onDelete(p) },
-                                modifier = Modifier.size(36.dp)
-                            ) {
+                            IconButton(onClick = { onDelete(p) }, modifier = Modifier.size(36.dp)) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = stringResource(R.string.action_delete),
@@ -635,27 +793,20 @@ private fun SettingsTab(
             .padding(horizontal = tokens.containerPadding, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(tokens.itemSpacing)
     ) {
-        SettingsCard(settings, pad = 14.dp, gap = 10.dp) {
+        SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
             Text(
                 stringResource(R.string.section_appearance),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
 
             SectionLabel(R.string.theme_style)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoicePill(
-                    label = stringResource(R.string.style_material),
-                    selected = settings.themeStyle == ThemeStyle.MATERIAL,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onStyle(ThemeStyle.MATERIAL) }
-                )
-                ChoicePill(
-                    label = stringResource(R.string.style_miuix),
-                    selected = settings.themeStyle == ThemeStyle.MIUIX,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onStyle(ThemeStyle.MIUIX) }
-                )
+                ChoicePill(stringResource(R.string.style_material), settings.themeStyle == ThemeStyle.MATERIAL, Modifier.weight(1f)) { onStyle(ThemeStyle.MATERIAL) }
+                ChoicePill(stringResource(R.string.style_miuix), settings.themeStyle == ThemeStyle.MIUIX, Modifier.weight(1f)) { onStyle(ThemeStyle.MIUIX) }
             }
 
             SectionLabel(R.string.theme_mode)
@@ -679,7 +830,10 @@ private fun SettingsTab(
                     Text(
                         stringResource(R.string.dynamic_color),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Switch(checked = settings.useDynamicColor, onCheckedChange = onDynamicColor)
                 }
@@ -707,30 +861,25 @@ private fun SettingsTab(
                         contentAlignment = Alignment.Center
                     ) {
                         if (selected) {
-                            Icon(
-                                Icons.Rounded.Check,
-                                contentDescription = a.name,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Icon(Icons.Rounded.Check, contentDescription = a.name, tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
             }
 
-            SectionLabel("Tipografía")
+            SectionLabel(R.string.section_typography)
             val fonts = listOf(
-                FontChoice.SYSTEM to "Sistema",
-                FontChoice.SANS to "Sans",
-                FontChoice.SERIF to "Serif",
-                FontChoice.MONO to "Mono"
+                FontChoice.SYSTEM to R.string.font_choice_system,
+                FontChoice.SANS to R.string.font_choice_sans,
+                FontChoice.SERIF to R.string.font_choice_serif,
+                FontChoice.MONO to R.string.font_choice_mono
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 fonts.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (choice, label) ->
+                        row.forEach { (choice, labelRes) ->
                             ChoicePill(
-                                label = label,
+                                label = stringResource(labelRes),
                                 selected = settings.font == choice,
                                 modifier = Modifier.weight(1f),
                                 onClick = { onFont(choice) }
@@ -741,7 +890,7 @@ private fun SettingsTab(
             }
         }
 
-        SettingsCard(settings, pad = 14.dp, gap = 10.dp) {
+        SettingsCard(settings, pad = 16.dp, gap = 12.dp) {
             SectionLabel(R.string.section_language)
             val langs = listOf(
                 "system" to R.string.lang_system,
@@ -775,18 +924,24 @@ private fun SettingsTab(
             }
         }
 
-        SettingsCard(settings, pad = 14.dp, gap = 6.dp) {
+        SettingsCard(settings, pad = 16.dp, gap = 8.dp) {
             Text(
                 stringResource(R.string.about_title),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Text(
                     stringResource(R.string.app_name) + " v1.0.0 · Nexun",
                     style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Text(
@@ -794,9 +949,11 @@ private fun SettingsTab(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
+        Spacer(Modifier.size(8.dp))
     }
 }
 
@@ -806,17 +963,9 @@ private fun SectionLabel(res: Int) {
         stringResource(res),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1
-    )
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
@@ -885,6 +1034,7 @@ private fun ChoicePill(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = contentColor,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }

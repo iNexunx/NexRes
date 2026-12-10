@@ -28,13 +28,13 @@ android {
         ?: (project.findProperty("KEY_PASSWORD") as? String)?.takeIf { it.isNotBlank() }
 
     signingConfigs {
-        if (storeFileProp != null && storePasswordProp != null && keyAliasProp != null) {
+        if (storeFileProp != null && storePasswordProp != null && keyAliasProp != null && keyPasswordProp != null) {
             create("release") {
                 storeFile = rootProject.file(storeFileProp)
                 storeType = "PKCS12"
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
-                keyPassword = keyPasswordProp ?: storePasswordProp
+                keyPassword = keyPasswordProp
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true

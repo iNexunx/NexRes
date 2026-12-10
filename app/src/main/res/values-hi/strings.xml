@@ -11,7 +11,7 @@
     <string name="status_shizuku_stopped_title">Shizuku बंद है</string>
     <string name="status_shizuku_stopped_detail">Shizuku सेवा शुरू करें</string>
     <string name="status_root_title">Root सक्रिय</string>
-    <string name="status_root_detail">सुपरयूज़र कमांड</string>
+    <string name="status_root_detail">सुपरयूज़र (su) से कमांड · Shizuku सक्रिय नहीं</string>
     <string name="status_none_title">कोई विशेषाधिकार पहुंच नहीं</string>
     <string name="status_none_detail">Shizuku या root का उपयोग करें</string>
     <string name="action_grant">अनुमति दें</string>
@@ -124,4 +124,22 @@
     <string name="section_custom_resolution">कस्टम रिज़ॉल्यूशन</string>
     <string name="preset_summary">%1$d×%2$d · %3$d dpi</string>
     <string name="more_presets">+%1$d अधिक</string>
+    <string name="section_typography">टाइपोग्राफी</string>
+    <string name="font_choice_system">सिस्टम</string>
+    <string name="font_choice_sans">Sans</string>
+    <string name="font_choice_serif">Serif</string>
+    <string name="font_choice_mono">Mono</string>
+    <string name="backend_none">कोई नहीं</string>
+    <string name="backend_root_su">ROOT (SU)</string>
+    <string name="active_backend">सक्रिय तरीका</string>
+    <string name="root_available">Root उपलब्ध</string>
+    <string name="root_unavailable">Root उपलब्ध नहीं</string>
+    <string name="shizuku_state_ready">तैयार</string>
+    <string name="shizuku_state_denied">अनुमति नहीं</string>
+    <string name="shizuku_state_stopped">रुका हुआ</string>
+    <string name="shizuku_state_not_installed">इंस्टॉल नहीं</string>
+    <string name="shizuku_label">Shizuku</string>
+    <string name="root_label">Root</string>
+    <string name="status_method_active">सक्रिय तरीका</string>
+    <string name="status_checking">पहुँच जाँची जा रही है…</string>
 </resources>

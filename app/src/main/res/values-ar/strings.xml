@@ -11,7 +11,7 @@
     <string name="status_shizuku_stopped_title">Shizuku متوقف</string>
     <string name="status_shizuku_stopped_detail">ابدأ خدمة Shizuku</string>
     <string name="status_root_title">الجذر نشط</string>
-    <string name="status_root_detail">أوامر بصلاحية المستخدم الخارق</string>
+    <string name="status_root_detail">الأوامر عبر المستخدم الخارق (su) · Shizuku غير نشط</string>
     <string name="status_none_title">لا يوجد وصول مميز</string>
     <string name="status_none_detail">استخدم Shizuku أو الجذر</string>
     <string name="action_grant">منح</string>
@@ -124,4 +124,22 @@
     <string name="section_custom_resolution">دقة مخصصة</string>
     <string name="preset_summary">%1$d×%2$d · %3$d dpi</string>
     <string name="more_presets">+%1$d أخرى</string>
+    <string name="section_typography">الخط</string>
+    <string name="font_choice_system">النظام</string>
+    <string name="font_choice_sans">Sans</string>
+    <string name="font_choice_serif">Serif</string>
+    <string name="font_choice_mono">Mono</string>
+    <string name="backend_none">لا شيء</string>
+    <string name="backend_root_su">ROOT (SU)</string>
+    <string name="active_backend">الطريقة النشطة</string>
+    <string name="root_available">الروت متاح</string>
+    <string name="root_unavailable">الروت غير متاح</string>
+    <string name="shizuku_state_ready">جاهز</string>
+    <string name="shizuku_state_denied">مرفوض</string>
+    <string name="shizuku_state_stopped">متوقف</string>
+    <string name="shizuku_state_not_installed">غير مثبت</string>
+    <string name="shizuku_label">Shizuku</string>
+    <string name="root_label">Root</string>
+    <string name="status_method_active">الطريقة النشطة</string>
+    <string name="status_checking">جارٍ التحقق من الوصول…</string>
 </resources>

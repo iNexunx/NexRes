@@ -19,6 +19,7 @@ import com.nexun.nexres.i18n.LocaleHelper
 import com.nexun.nexres.shell.CmdResult
 import com.nexun.nexres.shell.Shell
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,12 +30,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class Backend { NONE, SHIZUKU, ROOT }
+
 enum class ShizukuState { NOT_INSTALLED, STOPPED, DENIED, READY }
+
 data class UiMessage(val text: String? = null, val res: Int? = null, val args: List<Any> = emptyList())
 
 data class UiState(
     val backend: Backend = Backend.NONE,
     val shizuku: ShizukuState = ShizukuState.STOPPED,
+    val rootAvailable: Boolean = false,
     val display: DisplayInfo? = null,
     val isInitializing: Boolean = true,
     val busy: Boolean = false,
@@ -48,6 +52,9 @@ data class UiState(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = PresetRepository(application)
     private val settingsStore = SettingsStore(application)
+    private val bootPrefs = application.getSharedPreferences("nexres_boot", 0)
+
+    private var refreshJob: Job? = null
 
     private val cachedDisplay = loadLastDisplay()
     private val _state = MutableStateFlow(
@@ -73,14 +80,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
-        refresh()
+        refresh(force = true)
     }
 
-    fun refresh() {
-        viewModelScope.launch {
+    fun refresh(force: Boolean = false) {
+        if (refreshJob?.isActive == true && !force) return
+        refreshJob = viewModelScope.launch {
             val status = withContext(Dispatchers.IO) { detectStatus() }
-            val info = if (status.first != Backend.NONE) {
-                withContext(Dispatchers.IO) { DisplayController.read(status.first) }
+            val info = if (status.backend != Backend.NONE) {
+                withContext(Dispatchers.IO) { DisplayController.read(status.backend) }
             } else {
                 null
             }
@@ -91,8 +99,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val h = s.height.ifBlank { resolvedDisplay?.currentHeight?.takeIf { it > 0 }?.toString().orEmpty() }
                 val d = s.density.ifBlank { resolvedDisplay?.currentDensity?.takeIf { it > 0 }?.toString().orEmpty() }
                 s.copy(
-                    backend = status.first,
-                    shizuku = status.second,
+                    backend = status.backend,
+                    shizuku = status.shizuku,
+                    rootAvailable = status.rootAvailable,
                     display = resolvedDisplay,
                     isInitializing = false,
                     busy = false,
@@ -110,7 +119,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 message = UiMessage(res = if (granted) R.string.msg_perm_granted else R.string.msg_perm_denied)
             )
         }
-        refresh()
+        refresh(force = true)
     }
 
     fun setWidth(v: String) = _state.update { it.copy(width = v.filter(Char::isDigit).take(5)) }
@@ -178,10 +187,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setThemeMode(v: ThemeMode) {
         viewModelScope.launch { settingsStore.setThemeMode(v) }
-        getApplication<Application>().getSharedPreferences("nexres_boot", 0)
-            .edit()
-            .putString("theme_mode", v.name)
-            .apply()
+        bootPrefs.edit().putString("theme_mode", v.name).apply()
         val mode = when (v) {
             ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
             ThemeMode.DARK, ThemeMode.AMOLED -> AppCompatDelegate.MODE_NIGHT_YES
@@ -201,8 +207,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun saveLastDisplay(info: DisplayInfo?) {
         if (info == null) return
-        getApplication<Application>().getSharedPreferences("nexres_boot", 0)
-            .edit()
+        bootPrefs.edit()
             .putInt("phys_w", info.physicalWidth)
             .putInt("phys_h", info.physicalHeight)
             .putInt("phys_d", info.physicalDensity)
@@ -213,27 +218,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun loadLastDisplay(): DisplayInfo? {
-        val prefs = getApplication<Application>().getSharedPreferences("nexres_boot", 0)
-        val cw = prefs.getInt("cur_w", 0)
-        val ch = prefs.getInt("cur_h", 0)
-        val cd = prefs.getInt("cur_d", 0)
+        val cw = bootPrefs.getInt("cur_w", 0)
+        val ch = bootPrefs.getInt("cur_h", 0)
+        val cd = bootPrefs.getInt("cur_d", 0)
         if (cw <= 0 || ch <= 0 || cd <= 0) return null
         return DisplayInfo(
-            physicalWidth = prefs.getInt("phys_w", cw),
-            physicalHeight = prefs.getInt("phys_h", ch),
-            physicalDensity = prefs.getInt("phys_d", cd),
+            physicalWidth = bootPrefs.getInt("phys_w", cw),
+            physicalHeight = bootPrefs.getInt("phys_h", ch),
+            physicalDensity = bootPrefs.getInt("phys_d", cd),
             currentWidth = cw,
             currentHeight = ch,
             currentDensity = cd,
         )
     }
 
-    private fun runCommand(resOk: Int, okArgs: List<Any> = emptyList(), block: suspend (Backend) -> CmdResult) {
+    private data class Status(
+        val backend: Backend,
+        val shizuku: ShizukuState,
+        val rootAvailable: Boolean,
+    )
+
+    private fun runCommand(
+        resOk: Int,
+        okArgs: List<Any> = emptyList(),
+        block: suspend (Backend) -> CmdResult
+    ) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, message = null) }
             val status = withContext(Dispatchers.IO) { detectStatus() }
-            val backend = status.first
-            val shizuku = status.second
+            val backend = status.backend
+            val shizuku = status.shizuku
+            val rootAvailable = status.rootAvailable
             if (backend == Backend.NONE) {
                 _state.update {
                     it.copy(
@@ -241,32 +256,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         busy = false,
                         backend = backend,
                         shizuku = shizuku,
+                        rootAvailable = rootAvailable,
                         message = UiMessage(res = R.string.msg_no_access)
                     )
                 }
                 return@launch
             }
+
             val result = withContext(Dispatchers.IO) { block(backend) }
-            val final = if (!result.ok && shouldRetryWithRoot(backend, result)) {
+            val final = if (!result.ok && shouldRetryWithRoot(backend, rootAvailable, result)) {
                 withContext(Dispatchers.IO) { block(Backend.ROOT) }
             } else {
                 result
             }
             val finalBackend = if (final !== result) Backend.ROOT else backend
             val info = withContext(Dispatchers.IO) { DisplayController.read(finalBackend) }
-            val finalStatus = withContext(Dispatchers.IO) {
-                detectStatus().let {
-                    if (it.first == Backend.NONE && finalBackend != Backend.NONE) finalBackend to it.second else it
-                }
-            }
+            val finalStatus = withContext(Dispatchers.IO) { detectStatus() }
+
             _state.update {
                 val resolvedDisplay = info ?: it.display
                 saveLastDisplay(resolvedDisplay)
                 it.copy(
                     isInitializing = false,
                     busy = false,
-                    backend = finalStatus.first,
-                    shizuku = finalStatus.second,
+                    backend = finalStatus.backend,
+                    shizuku = finalStatus.shizuku,
+                    rootAvailable = finalStatus.rootAvailable,
                     display = resolvedDisplay,
                     message = if (final.ok) {
                         UiMessage(res = resOk, args = okArgs)
@@ -278,16 +293,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun shouldRetryWithRoot(backend: Backend, r: CmdResult): Boolean {
-        if (backend != Backend.SHIZUKU) return false
+    private fun shouldRetryWithRoot(backend: Backend, rootAvailable: Boolean, r: CmdResult): Boolean {
+        if (backend != Backend.SHIZUKU || !rootAvailable) return false
         val raw = "${r.error}\n${r.output}".lowercase()
-        return Shell.isRootAvailable() && (
-            raw.contains("securityexception") ||
-                raw.contains("permission denial") ||
-                raw.contains("write_secure_settings") ||
-                raw.contains("not allowed") ||
-                raw.contains("requires")
-            )
+        return raw.contains("securityexception") ||
+            raw.contains("permission denial") ||
+            raw.contains("write_secure_settings") ||
+            raw.contains("not allowed") ||
+            raw.contains("requires")
     }
 
     private fun friendlyError(result: CmdResult, backend: Backend): UiMessage {
@@ -298,7 +311,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 raw.contains("write_secure_settings") ||
                 raw.contains("not allowed") ||
                 raw.contains("requires android.permission") ->
-                UiMessage(res = if (backend == Backend.SHIZUKU) R.string.msg_perm_missing_shizuku else R.string.msg_perm_missing_root)
+                UiMessage(
+                    res = if (backend == Backend.SHIZUKU) {
+                        R.string.msg_perm_missing_shizuku
+                    } else {
+                        R.string.msg_perm_missing_root
+                    }
+                )
 
             raw.contains("unknown command") || raw.contains("not found") || raw.contains("no such") ->
                 UiMessage(res = R.string.msg_cmd_unsupported)
@@ -313,18 +332,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun detectStatus(): Pair<Backend, ShizukuState> {
-        val shizuku = detectShizuku(Backend.NONE)
+    private fun detectStatus(): Status {
+        val shizuku = detectShizukuState()
+        val rootAvailable = Shell.isRootAvailable()
         val backend = when {
             shizuku == ShizukuState.READY -> Backend.SHIZUKU
-            Shell.isRootAvailable() -> Backend.ROOT
+            rootAvailable -> Backend.ROOT
             else -> Backend.NONE
         }
-        return backend to if (backend == Backend.SHIZUKU) ShizukuState.READY else shizuku
+        return Status(backend = backend, shizuku = shizuku, rootAvailable = rootAvailable)
     }
 
-    private fun detectShizuku(backend: Backend): ShizukuState {
-        if (backend == Backend.SHIZUKU) return ShizukuState.READY
+    private fun detectShizukuState(): ShizukuState {
         val pm = getApplication<Application>().packageManager
         val installed = listOf("moe.shizuku.privileged.api", "moe.shizuku.manager").any { pkg ->
             try {
@@ -336,7 +355,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         return try {
             val binder = rikka.shizuku.Shizuku.pingBinder()
-            val granted = binder && rikka.shizuku.Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            val granted = binder &&
+                rikka.shizuku.Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             when {
                 granted -> ShizukuState.READY
                 binder -> ShizukuState.DENIED

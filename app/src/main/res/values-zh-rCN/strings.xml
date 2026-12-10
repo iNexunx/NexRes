@@ -11,7 +11,7 @@
     <string name="status_shizuku_stopped_title">Shizuku 未运行</string>
     <string name="status_shizuku_stopped_detail">请启动 Shizuku 服务</string>
     <string name="status_root_title">Root 已激活</string>
-    <string name="status_root_detail">通过超级用户执行命令</string>
+    <string name="status_root_detail">通过超级用户 (su) 执行命令 · Shizuku 未激活</string>
     <string name="status_none_title">无特权访问</string>
     <string name="status_none_detail">使用 Shizuku 或 root</string>
     <string name="action_grant">授权</string>
@@ -124,4 +124,22 @@
     <string name="section_custom_resolution">自定义分辨率</string>
     <string name="preset_summary">%1$d×%2$d · %3$d dpi</string>
     <string name="more_presets">+%1$d 个更多</string>
+    <string name="section_typography">字体</string>
+    <string name="font_choice_system">系统</string>
+    <string name="font_choice_sans">Sans</string>
+    <string name="font_choice_serif">Serif</string>
+    <string name="font_choice_mono">Mono</string>
+    <string name="backend_none">无</string>
+    <string name="backend_root_su">ROOT (SU)</string>
+    <string name="active_backend">当前方式</string>
+    <string name="root_available">Root 可用</string>
+    <string name="root_unavailable">Root 不可用</string>
+    <string name="shizuku_state_ready">已就绪</string>
+    <string name="shizuku_state_denied">未授权</string>
+    <string name="shizuku_state_stopped">未运行</string>
+    <string name="shizuku_state_not_installed">未安装</string>
+    <string name="shizuku_label">Shizuku</string>
+    <string name="root_label">Root</string>
+    <string name="status_method_active">当前方式</string>
+    <string name="status_checking">正在检查权限…</string>
 </resources>

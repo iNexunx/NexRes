@@ -11,7 +11,7 @@
     <string name="status_shizuku_stopped_title">Shizuku остановлен</string>
     <string name="status_shizuku_stopped_detail">Запустите службу Shizuku</string>
     <string name="status_root_title">Root активен</string>
-    <string name="status_root_detail">Команды от суперпользователя</string>
+    <string name="status_root_detail">Команды через суперпользователя (su) · Shizuku не активен</string>
     <string name="status_none_title">Нет привилегированного доступа</string>
     <string name="status_none_detail">Используйте Shizuku или root</string>
     <string name="action_grant">Разрешить</string>
@@ -124,4 +124,22 @@
     <string name="section_custom_resolution">Пользовательское разрешение</string>
     <string name="preset_summary">%1$d×%2$d · %3$d dpi</string>
     <string name="more_presets">+%1$d ещё</string>
+    <string name="section_typography">Шрифт</string>
+    <string name="font_choice_system">Системный</string>
+    <string name="font_choice_sans">Sans</string>
+    <string name="font_choice_serif">Serif</string>
+    <string name="font_choice_mono">Mono</string>
+    <string name="backend_none">Нет</string>
+    <string name="backend_root_su">ROOT (SU)</string>
+    <string name="active_backend">Активный метод</string>
+    <string name="root_available">Root доступен</string>
+    <string name="root_unavailable">Root недоступен</string>
+    <string name="shizuku_state_ready">Готов</string>
+    <string name="shizuku_state_denied">Нет разрешения</string>
+    <string name="shizuku_state_stopped">Остановлен</string>
+    <string name="shizuku_state_not_installed">Не установлен</string>
+    <string name="shizuku_label">Shizuku</string>
+    <string name="root_label">Root</string>
+    <string name="status_method_active">Активный метод</string>
+    <string name="status_checking">Проверка доступа…</string>
 </resources>
