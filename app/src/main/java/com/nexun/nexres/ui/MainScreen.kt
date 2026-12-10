@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -304,7 +305,7 @@ private fun DisplayTab(
     onApplyPreset: (Preset) -> Unit,
     onDeletePreset: (Preset) -> Unit,
 ) {
-    val tokens = nexResTokens()
+    val tokens = nexResTokens(settings.themeStyle)
     val scroll = rememberScrollState()
     Column(
         modifier = Modifier
@@ -321,7 +322,7 @@ private fun DisplayTab(
             icon = { Icon(Icons.Rounded.PhoneAndroid, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
             text = stringResource(R.string.section_current)
         )
-        NexusCard {
+        NexusCard(shape = tokens.cardShape) {
             if (state.display != null) {
                 val info = state.display
                 InfoRow(stringResource(R.string.label_physical), "${info.physicalWidth} × ${info.physicalHeight}")
@@ -358,7 +359,7 @@ private fun DisplayTab(
             icon = { Icon(Icons.Rounded.Tune, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
             text = stringResource(R.string.section_custom)
         )
-        NexusCard {
+        NexusCard(shape = tokens.cardShape) {
             Text(
                 stringResource(R.string.section_custom_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -447,7 +448,7 @@ private fun DisplayTab(
             text = stringResource(R.string.section_presets)
         )
         if (presets.isEmpty()) {
-            NexusCard {
+            NexusCard(shape = tokens.cardShape) {
                 Text(
                     stringResource(R.string.presets_empty),
                     style = MaterialTheme.typography.bodyMedium,
@@ -602,7 +603,7 @@ private fun SettingsTab(
     onLanguage: (String) -> Unit,
     onDynamicColor: (Boolean) -> Unit,
 ) {
-    val tokens = nexResTokens()
+    val tokens = nexResTokens(settings.themeStyle)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -613,7 +614,7 @@ private fun SettingsTab(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SectionLabel(icon = { Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_appearance))
-        NexusCard {
+        NexusCard(shape = tokens.cardShape) {
             Text(stringResource(R.string.section_ui_style), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoicePill(stringResource(R.string.style_material), settings.themeStyle == ThemeStyle.MATERIAL, { onStyle(ThemeStyle.MATERIAL) }, Modifier.weight(1f))
@@ -655,7 +656,7 @@ private fun SettingsTab(
                 accents.chunked(7).forEach { rowItems ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         rowItems.forEach { a ->
-                            val c = AccentPalettes[a]?.primary ?: MaterialTheme.colorScheme.primary
+                            val c = AccentPalettes[a.name]?.seed ?: MaterialTheme.colorScheme.primary
                             AccentDot(color = c, selected = settings.accent == a, onClick = { onAccent(a) })
                         }
                     }
@@ -664,7 +665,7 @@ private fun SettingsTab(
         }
 
         SectionLabel(icon = { Icon(Icons.Rounded.Info, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_language))
-        NexusCard {
+        NexusCard(shape = tokens.cardShape) {
             val langs = listOf(
                 "system" to R.string.lang_system,
                 "en" to R.string.lang_en,
@@ -693,7 +694,7 @@ private fun SettingsTab(
         }
 
         SectionLabel(icon = { Icon(Icons.Rounded.Info, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }, text = stringResource(R.string.section_about))
-        NexusCard {
+        NexusCard(shape = tokens.cardShape) {
             AboutRow(stringResource(R.string.about_app), stringResource(R.string.app_name))
             AboutRow(stringResource(R.string.about_developer), "Nexun")
             AboutRow(stringResource(R.string.about_version), "1.0.0")
@@ -723,11 +724,13 @@ private fun SectionLabel(icon: @Composable () -> Unit, text: String) {
 }
 
 @Composable
-private fun NexusCard(content: @Composable ColumnScope.() -> Unit) {
-    val tokens = nexResTokens()
+private fun NexusCard(
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = tokens.cardShape,
+        shape = shape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
