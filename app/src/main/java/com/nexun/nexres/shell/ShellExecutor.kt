@@ -125,18 +125,33 @@ object ShellExecutor {
     }
 
     /**
-     * Uses Shizuku.newProcess via reflection-friendly direct call.
-     * Shizuku 13.1.5 exposes: newProcess(String[] cmd, String[] env, String dir) -> RemoteProcess
+     * Uses Shizuku.newProcess via reflection (method is private/hidden across versions).
+     * Signature: newProcess(String[] cmd, String[] env, String dir)
      */
     private fun newShizukuProcess(cmd: Array<String>): ProcessLike {
-        // Direct API (Shizuku 13.x)
-        val remote = Shizuku.newProcess(cmd, null, null)
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        val remote = method.invoke(null, cmd, null, null)
+            ?: throw IllegalStateException("Shizuku.newProcess returned null")
+
+        val cls = remote.javaClass
+        val input = cls.getMethod("getInputStream").invoke(remote) as java.io.InputStream
+        val error = cls.getMethod("getErrorStream").invoke(remote) as java.io.InputStream
+        val output = cls.getMethod("getOutputStream").invoke(remote) as java.io.OutputStream
+        val waitFor = cls.getMethod("waitFor")
+        val destroy = cls.getMethod("destroy")
+
         return ProcessLike(
-            inputStream = remote.inputStream,
-            errorStream = remote.errorStream,
-            outputStream = remote.outputStream,
-            waitForFn = { remote.waitFor() },
-            destroyFn = { remote.destroy() }
+            inputStream = input,
+            errorStream = error,
+            outputStream = output,
+            waitForFn = { (waitFor.invoke(remote) as? Int) ?: -1 },
+            destroyFn = { runCatching { destroy.invoke(remote) } }
         )
     }
 
