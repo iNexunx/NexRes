@@ -1,13 +1,10 @@
-package com.nexun.nexres.shell
+package nex.res.shell
 
-import android.util.Log
-import com.nexun.nexres.data.DisplayState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import nex.res.data.DisplayState
 
 object DisplayManager {
-    private const val TAG = "NexResDisplay"
-
     private val sizePhysicalRegex = Regex("""Physical size:\s*(\d+)x(\d+)""", RegexOption.IGNORE_CASE)
     private val sizeOverrideRegex = Regex("""Override size:\s*(\d+)x(\d+)""", RegexOption.IGNORE_CASE)
     private val densityPhysicalRegex = Regex("""Physical density:\s*(\d+)""", RegexOption.IGNORE_CASE)
@@ -36,16 +33,10 @@ object DisplayManager {
     suspend fun readDisplayState(): DisplayState = withContext(Dispatchers.IO) {
         val sizeRes = ShellExecutor.execute("wm size")
         val densityRes = ShellExecutor.execute("wm density")
-
         val sizeOutput = listOf(sizeRes.output, sizeRes.error).filter { it.isNotBlank() }.joinToString("\n")
         val densityOutput = listOf(densityRes.output, densityRes.error).filter { it.isNotBlank() }.joinToString("\n")
-
-        Log.d(TAG, "wm size out: $sizeOutput")
-        Log.d(TAG, "wm density out: $densityOutput")
-
         val (physicalSize, overrideSize) = parseSizeOutput(sizeOutput)
         val (physicalDensity, overrideDensity) = parseDensityOutput(densityOutput)
-
         DisplayState(
             physicalWidth = physicalSize?.first,
             physicalHeight = physicalSize?.second,
@@ -60,9 +51,7 @@ object DisplayManager {
         if (checkResolution) {
             val w = width ?: return "Missing width"
             val h = height ?: return "Missing height"
-            if (w < 360) return "Width < 360"
-            if (h < 640) return "Height < 640"
-            if (w > 4096 || h > 4096) return "Resolution too large"
+            if (w < 360 || h < 640 || w > 8192 || h > 8192) return "Resolution out of range"
         }
         if (checkDensity) {
             val d = density ?: return "Missing density"
@@ -71,21 +60,11 @@ object DisplayManager {
         return null
     }
 
-    suspend fun applyResolution(width: Int, height: Int): CommandResult {
-        return ShellExecutor.execute("wm size ${width}x${height}")
-    }
-
-    suspend fun applyDensity(density: Int): CommandResult {
-        return ShellExecutor.execute("wm density $density")
-    }
-
+    suspend fun applyResolution(width: Int, height: Int): CommandResult = ShellExecutor.execute("wm size ${width}x${height}")
+    suspend fun applyDensity(density: Int): CommandResult = ShellExecutor.execute("wm density $density")
     suspend fun resetSize(): CommandResult = ShellExecutor.execute("wm size reset")
-
     suspend fun resetDensity(): CommandResult = ShellExecutor.execute("wm density reset")
-
     suspend fun resetAll(): Pair<CommandResult, CommandResult> = withContext(Dispatchers.IO) {
-        val a = resetSize()
-        val b = resetDensity()
-        a to b
+        resetSize() to resetDensity()
     }
 }

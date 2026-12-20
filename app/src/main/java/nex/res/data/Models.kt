@@ -1,18 +1,28 @@
-package com.nexun.nexres.data
+package nex.res.data
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 
-enum class AccentPalette { DYNAMIC, COBALT, EMERALD, PURPLE, AMBER, CRIMSON }
+enum class AccentPalette {
+    DYNAMIC, COBALT, EMERALD, PURPLE, AMBER, CRIMSON,
+    TEAL, PINK, LIME, INDIGO, ORANGE, CYAN
+}
 
-enum class AppLanguage(val tag: String) {
-    SPANISH("es"),
-    ENGLISH("en"),
-    PORTUGUESE("pt");
+enum class AppLanguage(val tag: String, val label: String) {
+    SPANISH("es", "Español"),
+    ENGLISH("en", "English"),
+    PORTUGUESE("pt", "Português"),
+    FRENCH("fr", "Français"),
+    GERMAN("de", "Deutsch"),
+    ITALIAN("it", "Italiano"),
+    JAPANESE("ja", "日本語"),
+    KOREAN("ko", "한국어");
 
     companion object {
         fun fromTag(tag: String): AppLanguage = entries.firstOrNull { it.tag == tag } ?: SPANISH
     }
 }
+
+enum class FontStyleOption { SYSTEM, SANS_SERIF, SERIF, MONOSPACE, CURSIVE_DISPLAY }
 
 enum class PrivilegeStatus { CHECKING, ROOT, SHIZUKU, NONE }
 
@@ -34,8 +44,7 @@ data class ResolutionProfile(
     val name: String,
     val width: Int,
     val height: Int,
-    val density: Int,
-    val isPreset: Boolean = false
+    val density: Int
 )
 
 data class PendingChange(

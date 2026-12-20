@@ -1,4 +1,4 @@
-package com.nexun.nexres.data
+package nex.res.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -6,18 +6,21 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private val Context.dataStore by preferencesDataStore(name = "nexres_settings")
+private val Context.dataStore by preferencesDataStore(name = "nxres_settings")
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accentPalette: AccentPalette = AccentPalette.DYNAMIC,
     val language: AppLanguage = AppLanguage.SPANISH,
     val liquidGlass: Boolean = true,
+    val fontStyle: FontStyleOption = FontStyleOption.SYSTEM,
     val profiles: List<ResolutionProfile> = emptyList()
 )
 
@@ -28,6 +31,7 @@ class SettingsRepository(private val context: Context) {
         val ACCENT = stringPreferencesKey("accent_palette")
         val LANGUAGE = stringPreferencesKey("language")
         val LIQUID_GLASS = booleanPreferencesKey("liquid_glass")
+        val FONT_STYLE = stringPreferencesKey("font_style")
         val PROFILES = stringPreferencesKey("profiles_json")
     }
 
@@ -38,25 +42,19 @@ class SettingsRepository(private val context: Context) {
             .getOrDefault(AccentPalette.DYNAMIC)
         val lang = AppLanguage.fromTag(prefs[Keys.LANGUAGE] ?: AppLanguage.SPANISH.tag)
         val glass = prefs[Keys.LIQUID_GLASS] ?: true
+        val font = runCatching { FontStyleOption.valueOf(prefs[Keys.FONT_STYLE] ?: FontStyleOption.SYSTEM.name) }
+            .getOrDefault(FontStyleOption.SYSTEM)
         val profiles = decodeProfiles(prefs[Keys.PROFILES])
-        AppSettings(theme, accent, lang, glass, profiles)
+        AppSettings(theme, accent, lang, glass, font, profiles)
     }
 
-    suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[Keys.THEME] = mode.name }
-    }
+    fun readSnapshot(): AppSettings = runCatching { runBlocking { settingsFlow.first() } }.getOrDefault(AppSettings())
 
-    suspend fun setAccentPalette(palette: AccentPalette) {
-        context.dataStore.edit { it[Keys.ACCENT] = palette.name }
-    }
-
-    suspend fun setLanguage(language: AppLanguage) {
-        context.dataStore.edit { it[Keys.LANGUAGE] = language.tag }
-    }
-
-    suspend fun setLiquidGlass(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.LIQUID_GLASS] = enabled }
-    }
+    suspend fun setThemeMode(mode: ThemeMode) { context.dataStore.edit { it[Keys.THEME] = mode.name } }
+    suspend fun setAccentPalette(palette: AccentPalette) { context.dataStore.edit { it[Keys.ACCENT] = palette.name } }
+    suspend fun setLanguage(language: AppLanguage) { context.dataStore.edit { it[Keys.LANGUAGE] = language.tag } }
+    suspend fun setLiquidGlass(enabled: Boolean) { context.dataStore.edit { it[Keys.LIQUID_GLASS] = enabled } }
+    suspend fun setFontStyle(style: FontStyleOption) { context.dataStore.edit { it[Keys.FONT_STYLE] = style.name } }
 
     suspend fun saveProfile(name: String, width: Int, height: Int, density: Int) {
         context.dataStore.edit { prefs ->
@@ -64,11 +62,10 @@ class SettingsRepository(private val context: Context) {
             current.add(
                 ResolutionProfile(
                     id = UUID.randomUUID().toString(),
-                    name = name.trim().ifBlank { "Perfil" },
+                    name = name.trim().ifBlank { "Profile" },
                     width = width,
                     height = height,
-                    density = density,
-                    isPreset = false
+                    density = density
                 )
             )
             prefs[Keys.PROFILES] = encodeProfiles(current)
@@ -77,8 +74,8 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun deleteProfile(id: String) {
         context.dataStore.edit { prefs ->
-            val current = decodeProfiles(prefs[Keys.PROFILES]).filterNot { it.id == id || it.isPreset && false }
-            prefs[Keys.PROFILES] = encodeProfiles(current.filterNot { it.id == id })
+            val current = decodeProfiles(prefs[Keys.PROFILES]).filterNot { it.id == id }
+            prefs[Keys.PROFILES] = encodeProfiles(current)
         }
     }
 
@@ -91,7 +88,6 @@ class SettingsRepository(private val context: Context) {
                 put("width", p.width)
                 put("height", p.height)
                 put("density", p.density)
-                put("isPreset", p.isPreset)
             })
         }
         return arr.toString()
@@ -107,11 +103,10 @@ class SettingsRepository(private val context: Context) {
                     add(
                         ResolutionProfile(
                             id = o.optString("id", UUID.randomUUID().toString()),
-                            name = o.optString("name", "Perfil"),
+                            name = o.optString("name", "Profile"),
                             width = o.optInt("width", 1080),
                             height = o.optInt("height", 1920),
-                            density = o.optInt("density", 420),
-                            isPreset = o.optBoolean("isPreset", false)
+                            density = o.optInt("density", 420)
                         )
                     )
                 }

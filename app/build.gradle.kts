@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "com.nexun.nexres"
+    namespace = "nex.res"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.nexun.nexres"
+        applicationId = "nex.res"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         vectorDrawables {
             useSupportLibrary = true

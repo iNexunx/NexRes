@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NexRes"
+rootProject.name = "NxRes"
 include(":app")

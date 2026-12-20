@@ -10,10 +10,10 @@
 }
 -keep class * extends android.os.Binder { *; }
 
-# Keep data classes used by DataStore JSON serialization (manual string encoding, but safe)
--keep class com.nexun.nexres.data.** { *; }
+# Keep app data classes
+-keep class nex.res.data.** { *; }
 
-# Keep Compose runtime essentials (usually handled by AGP, but safe)
+# Keep Compose runtime essentials
 -keep class androidx.compose.** { *; }
 -dontwarn androidx.compose.**
 

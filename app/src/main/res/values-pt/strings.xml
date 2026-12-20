@@ -1,15 +1,13 @@
 <resources>
-    <string name="app_name">NexRes</string>
+    <string name="app_name">NxRes</string>
     <string name="nav_display">Tela</string>
     <string name="nav_settings">Ajustes</string>
-
     <string name="status_root">Root Ativo</string>
     <string name="status_shizuku">Shizuku Ativo</string>
     <string name="status_none">Sem Permissões</string>
     <string name="status_checking">Verificando…</string>
     <string name="grant_permission">Conceder permissão</string>
     <string name="recheck_permissions">Verificar permissões</string>
-
     <string name="current_state">Estado atual</string>
     <string name="physical_resolution">Resolução física</string>
     <string name="current_resolution">Resolução atual</string>
@@ -17,7 +15,6 @@
     <string name="current_density">Densidade atual</string>
     <string name="reset_original">Restaurar original</string>
     <string name="refresh">Atualizar</string>
-
     <string name="manual_adjust">Ajuste manual</string>
     <string name="width_px">Largura (px)</string>
     <string name="height_px">Altura (px)</string>
@@ -26,8 +23,6 @@
     <string name="apply_changes">Aplicar alterações</string>
     <string name="apply_resolution">Aplicar resolução</string>
     <string name="apply_density">Aplicar densidade</string>
-    <string name="apply_both">Aplicar ambos</string>
-
     <string name="profiles">Perfis salvos</string>
     <string name="save_profile">Salvar como perfil</string>
     <string name="profile_name">Nome do perfil</string>
@@ -35,10 +30,6 @@
     <string name="cancel">Cancelar</string>
     <string name="delete">Excluir</string>
     <string name="apply">Aplicar</string>
-    <string name="preset_native">Nativo</string>
-    <string name="preset_compact">Compacto 1080p</string>
-    <string name="preset_gaming">Gaming 720p</string>
-
     <string name="confirm_title">Confirmar alterações</string>
     <string name="confirm_message">Os novos valores foram aplicados. Deseja mantê-los?</string>
     <string name="confirm_keep">Confirmar</string>
@@ -47,46 +38,35 @@
     <string name="changes_applied">Alterações aplicadas</string>
     <string name="changes_reverted">Alterações revertidas</string>
     <string name="reset_done">Valores originais restaurados</string>
-
     <string name="settings_theme">Tema do app</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_amoled">AMOLED</string>
-
     <string name="settings_visual">Estilo visual</string>
     <string name="liquid_glass">LiquidGlass (Efeito vidro)</string>
     <string name="liquid_glass_desc">Fundo dinâmico e cartões translúcidos</string>
-
     <string name="settings_accent">Cor de destaque</string>
     <string name="accent_dynamic">Dinâmico</string>
-    <string name="accent_cobalt">Azul Cobalto</string>
-    <string name="accent_emerald">Esmeralda</string>
-    <string name="accent_purple">Roxo Neon</string>
-    <string name="accent_amber">Âmbar</string>
-    <string name="accent_crimson">Carmesim</string>
-
     <string name="settings_language">Idioma</string>
-    <string name="lang_spanish">Español</string>
-    <string name="lang_english">English</string>
-    <string name="lang_portuguese">Português</string>
-
+    <string name="settings_font">Fonte</string>
+    <string name="font_system">Sistema</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Mono</string>
+    <string name="font_display">Display</string>
     <string name="settings_privileges">Privilégios</string>
     <string name="active_method">Método ativo</string>
     <string name="method_root">Root (su)</string>
     <string name="method_shizuku">Shizuku</string>
     <string name="method_none">Nenhum</string>
-    <string name="privilege_hint">O NexRes prioriza Root automaticamente. Se não houver Root, usa Shizuku. Conceda permissão para aplicar comandos wm.</string>
-
+    <string name="privilege_hint">O NxRes prioriza Root automaticamente. Se não houver Root, usa Shizuku. Conceda permissão para aplicar comandos wm.</string>
     <string name="error_no_privilege">Sem privilégios ativos. Ative Root ou conceda permissão ao Shizuku.</string>
     <string name="error_invalid_values">Valores inválidos. Largura >= 360, Altura >= 640, Densidade 120–800.</string>
     <string name="error_command_failed">Falha ao executar o comando.</string>
     <string name="error_shizuku_not_available">Shizuku não está disponível ou não está em execução.</string>
     <string name="permission_granted">Permissão concedida</string>
     <string name="permission_denied">Permissão negada</string>
-
-    <string name="resolution_format">%1$d x %2$d</string>
-    <string name="density_format">%1$d dpi</string>
     <string name="unknown">Desconhecido</string>
-    <string name="profile_details">%1$d x %2$d · %3$d dpi</string>
+    <string name="profiles_empty">Nenhum perfil salvo</string>
 </resources>

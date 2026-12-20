@@ -1,4 +1,4 @@
-package com.nexun.nexres.ui
+package nex.res.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -22,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,32 +30,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nexun.nexres.data.PrivilegeStatus
-import com.nexun.nexres.ui.theme.LocalNexResExtra
-import com.nexun.nexres.util.LocalAppStrings
+import nex.res.data.PrivilegeStatus
+import nex.res.ui.theme.LocalNxResExtra
+import nex.res.util.LocalAppStrings
 
 @Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val extra = LocalNexResExtra.current
+fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val extra = LocalNxResExtra.current
     val shape = RoundedCornerShape(24.dp)
+    val borderBrush = if (extra.isLiquidGlass) {
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), extra.cardBorder.copy(alpha = 0.4f)))
+    } else {
+        Brush.verticalGradient(listOf(extra.cardBorder, extra.cardBorder))
+    }
     Card(
-        modifier = modifier
-            .border(
-                BorderStroke(1.dp, if (extra.isLiquidGlass) Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.35f), extra.cardBorder.copy(alpha = 0.4f))
-                ) else Brush.verticalGradient(listOf(extra.cardBorder, extra.cardBorder))),
-                shape
-            ),
+        modifier = modifier.border(BorderStroke(1.dp, borderBrush), shape),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = extra.cardContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = if (extra.isLiquidGlass) 0.dp else 2.dp)
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
@@ -76,7 +70,7 @@ fun PillButton(
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 10.dp)
     ) {
-        Text(text, fontWeight = FontWeight.SemiBold)
+        Text(text, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -95,16 +89,12 @@ fun PillOutlinedButton(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 10.dp)
     ) {
-        Text(text, fontWeight = FontWeight.Medium)
+        Text(text, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-fun StatusChip(
-    status: PrivilegeStatus,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun StatusChip(status: PrivilegeStatus, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val s = LocalAppStrings.current
     val (label, bg, fg) = when (status) {
         PrivilegeStatus.ROOT -> Triple(s.statusRoot, Color(0xFF1F8F5F).copy(alpha = 0.18f), Color(0xFF3DDC97))
@@ -122,14 +112,9 @@ fun StatusChip(
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(fg)
-        )
+        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(fg))
         Spacer(Modifier.width(8.dp))
-        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
     }
 }
 
@@ -140,29 +125,23 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier
     )
 }
 
 @Composable
 fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
-fun SegmentedPillOption(
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun SegmentedPillOption(selected: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
     val bg = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
     val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -176,6 +155,6 @@ fun SegmentedPillOption(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }

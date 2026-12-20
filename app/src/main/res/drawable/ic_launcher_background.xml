@@ -13,18 +13,16 @@
                 android:startY="0"
                 android:endX="108"
                 android:endY="108">
-                <item android:offset="0" android:color="#FF0F172A" />
-                <item android:offset="1" android:color="#FF1E293B" />
+                <item android:offset="0" android:color="#FF0B1220" />
+                <item android:offset="0.5" android:color="#FF172554" />
+                <item android:offset="1" android:color="#FF0F172A" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- subtle grid for technical feel -->
-    <path
-        android:pathData="M0,27 L108,27 M0,54 L108,54 M0,81 L108,81 M27,0 L27,108 M54,0 L54,108 M81,0 L81,108"
-        android:strokeWidth="0.35"
-        android:strokeColor="#14FFFFFF"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M54,54m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0"
-        android:fillColor="#0D60A5FA" />
+    <!-- subtle grid -->
+    <path android:pathData="M18,0 L18,108 M36,0 L36,108 M54,0 L54,108 M72,0 L72,108 M90,0 L90,108 M0,18 L108,18 M0,36 L108,36 M0,54 L108,54 M0,72 L108,72 M0,90 L108,90"
+        android:strokeWidth="0.35" android:strokeColor="#14FFFFFF" android:fillColor="#00000000"/>
+    <!-- halo -->
+    <path android:pathData="M54,54m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" android:fillColor="#1238BDF8"/>
+    <path android:pathData="M54,54m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" android:fillColor="#0D60A5FA"/>
 </vector>
