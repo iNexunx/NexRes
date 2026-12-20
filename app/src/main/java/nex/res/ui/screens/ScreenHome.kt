@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +50,8 @@ import nex.res.ui.PillButton
 import nex.res.ui.PillOutlinedButton
 import nex.res.ui.SectionTitle
 import nex.res.ui.StatusChip
+import nex.res.ui.glassDialogContainerColor
+import nex.res.ui.glassDialogModifier
 import nex.res.util.LocalAppStrings
 
 @Composable
@@ -104,9 +113,14 @@ fun ScreenHome(
         }
     }
 
+    val focusManager = LocalFocusManager.current
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(scrollState)
+            .imePadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -141,7 +155,7 @@ fun ScreenHome(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(s.physicalLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        Text(physRes, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(physRes, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
                         Text(physDen, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -158,15 +172,37 @@ fun ScreenHome(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle(s.manualAdjust)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    CompactNumField(value = widthText, onValue = { onWidthChanged(it) }, label = s.widthPx, modifier = Modifier.weight(1f))
-                    CompactNumField(value = heightText, onValue = { onHeightChanged(it) }, label = s.heightPx, modifier = Modifier.weight(1f))
-                    CompactNumField(value = densityText, onValue = { densityText = it.filter { c -> c.isDigit() }.take(4) }, label = s.densityDpi, modifier = Modifier.weight(1f))
+                    CompactNumField(
+                        value = widthText,
+                        onValue = { onWidthChanged(it) },
+                        label = s.widthPx,
+                        modifier = Modifier.weight(1f),
+                        imeAction = ImeAction.Next,
+                        keyboardActions = KeyboardActions(onNext = { })
+                    )
+                    CompactNumField(
+                        value = heightText,
+                        onValue = { onHeightChanged(it) },
+                        label = s.heightPx,
+                        modifier = Modifier.weight(1f),
+                        imeAction = ImeAction.Next,
+                        keyboardActions = KeyboardActions(onNext = { })
+                    )
+                    CompactNumField(
+                        value = densityText,
+                        onValue = { densityText = it.filter { c -> c.isDigit() }.take(4) },
+                        label = s.densityDpi,
+                        modifier = Modifier.weight(1f),
+                        imeAction = ImeAction.Done,
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+                    )
                 }
+                Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         Icon(if (keepAspect) AppIcons.Link else AppIcons.LinkOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(s.keepAspectRatio, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.keepAspectRatio, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Switch(checked = keepAspect, onCheckedChange = { keepAspect = it })
                 }
@@ -205,7 +241,7 @@ fun ScreenHome(
                     profiles.take(3).forEach { profile ->
                         Row(modifier = Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(profile.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(profile.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                                 Text("${profile.width}×${profile.height} · ${profile.density}dpi", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             PillOutlinedButton(text = s.apply, onClick = { onApplyProfile(profile) }, modifier = Modifier.height(30.dp), compact = true)
@@ -222,13 +258,18 @@ fun ScreenHome(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            title = { Text(s.saveProfile, maxLines = 1) },
+            modifier = glassDialogModifier(),
+            containerColor = glassDialogContainerColor(),
+            tonalElevation = 0.dp,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+            title = { Text(s.saveProfile, maxLines = 1, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 OutlinedTextField(
                     value = profileName,
                     onValueChange = { profileName = it.take(40) },
                     label = { Text(s.profileName, maxLines = 1) },
                     singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
                 )
             },
@@ -239,24 +280,28 @@ fun ScreenHome(
                     val d = densityText.toIntOrNull() ?: displayState.currentDensity ?: return@TextButton
                     onSaveProfile(profileName.ifBlank { "${w}x${h}@${d}" }, w, h, d)
                     showSaveDialog = false
-                }) { Text(s.save) }
+                }) { Text(s.save, color = MaterialTheme.colorScheme.primary) }
             },
-            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text(s.cancel) } }
+            dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text(s.cancel, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
         )
     }
 
     if (pendingChange != null) {
         AlertDialog(
             onDismissRequest = { /* block dismiss */ },
-            title = { Text(s.confirmTitle, maxLines = 1) },
+            modifier = glassDialogModifier(),
+            containerColor = glassDialogContainerColor(),
+            tonalElevation = 0.dp,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+            title = { Text(s.confirmTitle, maxLines = 1, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(s.confirmMessage, style = MaterialTheme.typography.bodyMedium)
+                    Text(s.confirmMessage, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     val details = buildList {
                         if (pendingChange.applyResolution && pendingChange.newWidth != null && pendingChange.newHeight != null) add("${s.currentResolution}: ${pendingChange.newWidth}×${pendingChange.newHeight}")
                         if (pendingChange.applyDensity && pendingChange.newDensity != null) add("${s.currentDensity}: ${pendingChange.newDensity} dpi")
                     }.joinToString("\n")
-                    if (details.isNotBlank()) Text(details, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    if (details.isNotBlank()) Text(details, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     Text(
                         s.autoRevertIn(countdownSeconds),
                         style = MaterialTheme.typography.titleSmall,
@@ -272,15 +317,23 @@ fun ScreenHome(
 }
 
 @Composable
-private fun CompactNumField(value: String, onValue: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
+private fun CompactNumField(
+    value: String,
+    onValue: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    imeAction: ImeAction = ImeAction.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onValue,
         label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier.height(56.dp),
-        textStyle = MaterialTheme.typography.bodyMedium,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction),
+        keyboardActions = keyboardActions,
+        modifier = modifier.heightIn(min = 54.dp),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
     )
 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -34,6 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -43,8 +45,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import nex.res.data.AppSettings
 import nex.res.data.PrivilegeStatus
-import nex.res.ui.MainUiState
 import nex.res.ui.AppIcons
+import nex.res.ui.MainUiState
 import nex.res.ui.MainViewModel
 import nex.res.ui.screens.ScreenHome
 import nex.res.ui.screens.ScreenSettings
@@ -124,12 +126,22 @@ private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppS
 
     val bgModifier = if (extra.isLiquidGlass) {
         val accent = extra.accent
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                if (extra.isAmoled) listOf(Color(0xFF000000), accent.copy(alpha = 0.10f), Color(0xFF000000))
-                else listOf(MaterialTheme.colorScheme.background, accent.copy(alpha = 0.10f), MaterialTheme.colorScheme.background)
-            )
-        )
+        val tertiary = extra.tertiary
+        val base = MaterialTheme.colorScheme.background
+        Modifier.fillMaxSize().background(base).drawWithCache {
+            val r1 = size.minDimension * 0.85f
+            val r2 = size.minDimension * 0.75f
+            val r3 = size.minDimension * 0.55f
+            val orb1 = Brush.radialGradient(listOf(accent.copy(alpha = 0.38f), Color.Transparent), center = Offset(size.width * 0.18f, size.height * 0.18f), radius = r1)
+            val orb2 = Brush.radialGradient(listOf(tertiary.copy(alpha = 0.30f), Color.Transparent), center = Offset(size.width * 0.85f, size.height * 0.55f), radius = r2)
+            val orb3 = Brush.radialGradient(listOf(accent.copy(alpha = 0.20f), Color.Transparent), center = Offset(size.width * 0.30f, size.height * 0.88f), radius = r3)
+            onDrawBehind {
+                drawRect(color = base)
+                drawRect(brush = orb1)
+                drawRect(brush = orb2)
+                drawRect(brush = orb3)
+            }
+        }
     } else {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     }
@@ -140,10 +152,30 @@ private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppS
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
+                val navContainer = if (extra.isLiquidGlass) {
+                    if (extra.isDark) MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.62f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                }
+                val navModifier = if (extra.isLiquidGlass) {
+                    Modifier.navigationBarsPadding().drawWithCache {
+                        val borderBrush = Brush.linearGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.45f), extra.accent.copy(alpha = 0.18f), Color.White.copy(alpha = 0.06f)),
+                            start = Offset(0f, 0f),
+                            end = Offset(size.width, size.height)
+                        )
+                        val topLine = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent))
+                        onDrawWithContent {
+                            drawContent()
+                            drawRect(brush = topLine)
+                            drawRect(brush = borderBrush, topLeft = Offset.Zero, size = Size(size.width, 1.2.dp.toPx()))
+                        }
+                    }
+                } else Modifier.navigationBarsPadding()
                 NavigationBar(
-                    containerColor = if (extra.isLiquidGlass) MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.86f) else MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = navContainer,
                     tonalElevation = 0.dp,
-                    modifier = Modifier.navigationBarsPadding()
+                    modifier = navModifier
                 ) {
                     NavigationBarItem(
                         selected = currentTab == Tab.DISPLAY,
@@ -166,7 +198,6 @@ private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppS
                 modifier = Modifier
                     .padding(innerPadding)
                     .statusBarsPadding()
-                    .imePadding()
                     .fillMaxSize()
             ) {
                 Crossfade(targetState = currentTab, animationSpec = tween(120), label = "tab") { tab ->

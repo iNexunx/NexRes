@@ -20,9 +20,13 @@ import nex.res.data.ThemeMode
 data class NxResExtraColors(
     val isLiquidGlass: Boolean = false,
     val isAmoled: Boolean = false,
+    val isDark: Boolean = false,
     val accent: Color = CobaltPrimary,
+    val tertiary: Color = Color(0xFF7C6EE6),
     val cardContainer: Color = Color.Unspecified,
-    val cardBorder: Color = Color.Unspecified
+    val cardBorder: Color = Color.Unspecified,
+    val glassTop: Color = Color.White.copy(alpha = 0.14f),
+    val glassBottom: Color = Color.Transparent
 )
 
 val LocalNxResExtra = staticCompositionLocalOf { NxResExtraColors() }
@@ -63,8 +67,9 @@ private fun dynamicWithAmoled(base: ColorScheme, amoled: Boolean, accent: Color)
         outlineVariant = blend(Color(0xFF242424), tint, 0.14f),
         secondaryContainer = blend(Color(0xFF151515), tint, 0.14f),
         onSecondaryContainer = base.onSecondaryContainer,
-        onBackground = Color(0xFFECECEC),
-        onSurface = Color(0xFFECECEC)
+        onBackground = Color(0xFFF2F2F2),
+        onSurface = Color(0xFFF2F2F2),
+        onSurfaceVariant = Color(0xFFD0D0D0)
     )
 }
 
@@ -96,18 +101,17 @@ fun NxResTheme(
     }
 
     val accent = baseScheme.primary
+    val tertiary = baseScheme.tertiary
 
+    // Liquid glass: real translucent material as requested
     val cardContainer = when {
-        liquidGlass && amoled -> blendColor(Color(0xFF0B0B0B), accent, 0.08f).copy(alpha = 0.82f)
-        liquidGlass && dark -> baseScheme.surfaceContainerLow.copy(alpha = 0.72f)
-        liquidGlass -> baseScheme.surfaceContainerLow.copy(alpha = 0.78f)
+        liquidGlass && !dark -> Color.White.copy(alpha = 0.62f)
+        liquidGlass -> baseScheme.surfaceContainer.copy(alpha = 0.52f)
         amoled -> baseScheme.surfaceContainerLow
         else -> baseScheme.surfaceContainerLow
     }
     val cardBorder = when {
-        liquidGlass && amoled -> blendColor(Color(0xFF3A3A3A), accent, 0.22f).copy(alpha = 0.75f)
-        liquidGlass && dark -> baseScheme.outline.copy(alpha = 0.45f)
-        liquidGlass -> baseScheme.outlineVariant.copy(alpha = 0.70f)
+        liquidGlass -> Color.Transparent // drawn as gradient border in GlassCard
         amoled -> baseScheme.outlineVariant
         else -> baseScheme.outlineVariant.copy(alpha = 0.75f)
     }
@@ -116,9 +120,13 @@ fun NxResTheme(
         LocalNxResExtra provides NxResExtraColors(
             isLiquidGlass = liquidGlass,
             isAmoled = amoled,
+            isDark = dark,
             accent = accent,
+            tertiary = tertiary,
             cardContainer = cardContainer,
-            cardBorder = cardBorder
+            cardBorder = cardBorder,
+            glassTop = Color.White.copy(alpha = if (dark) 0.14f else 0.22f),
+            glassBottom = Color.Transparent
         )
     ) {
         MaterialTheme(
@@ -128,10 +136,3 @@ fun NxResTheme(
         )
     }
 }
-
-private fun blendColor(base: Color, accent: Color, t: Float): Color = Color(
-    red = base.red + (accent.red - base.red) * t,
-    green = base.green + (accent.green - base.green) * t,
-    blue = base.blue + (accent.blue - base.blue) * t,
-    alpha = 1f
-)
