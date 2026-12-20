@@ -160,13 +160,12 @@ private fun NexScaleAppRoot(vm: MainViewModel, uiState: MainUiState, settings: A
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerLow
                 }
+                val navBorderEnd = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
                 val navModifier = if (extra.isLiquidGlass) {
+                    val navBorderStart = Color.White.copy(alpha = if (extra.isDark) 0.32f else 0.90f)
                     Modifier.navigationBarsPadding().drawWithCache {
                         val borderBrush = Brush.linearGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = if (extra.isDark) 0.32f else 0.90f),
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                            ),
+                            colors = listOf(navBorderStart, navBorderEnd),
                             start = Offset(0f, 0f),
                             end = Offset(size.width, size.height)
                         )
