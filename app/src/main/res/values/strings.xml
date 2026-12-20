@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NxRes</string>
+    <string name="app_name">NexScale</string>
     <string name="nav_display">Pantalla</string>
     <string name="nav_settings">Ajustes</string>
     <string name="status_root">Root Activo</string>
@@ -60,7 +60,7 @@
     <string name="method_root">Root (su)</string>
     <string name="method_shizuku">Shizuku</string>
     <string name="method_none">Ninguno</string>
-    <string name="privilege_hint">NxRes prioriza Root automáticamente. Si no hay Root, usa Shizuku. Otorga permiso para aplicar comandos wm.</string>
+    <string name="privilege_hint">NexScale prioriza Root automáticamente. Si no hay Root, usa Shizuku. Otorga permiso para aplicar comandos wm.</string>
     <string name="error_no_privilege">No hay privilegios activos. Activa Root o concede permiso a Shizuku.</string>
     <string name="error_invalid_values">Valores inválidos. Ancho >= 360, Alto >= 640, Densidad 120–800.</string>
     <string name="error_command_failed">No se pudo ejecutar el comando.</string>

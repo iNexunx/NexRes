@@ -1,4 +1,4 @@
-package nex.res
+package nx.scale
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -43,17 +43,17 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import nex.res.data.AppSettings
-import nex.res.data.PrivilegeStatus
-import nex.res.ui.AppIcons
-import nex.res.ui.MainUiState
-import nex.res.ui.MainViewModel
-import nex.res.ui.screens.ScreenHome
-import nex.res.ui.screens.ScreenSettings
-import nex.res.ui.theme.LocalNxResExtra
-import nex.res.ui.theme.NxResTheme
-import nex.res.util.LocalAppStrings
-import nex.res.util.stringsFor
+import nx.scale.data.AppSettings
+import nx.scale.data.PrivilegeStatus
+import nx.scale.ui.AppIcons
+import nx.scale.ui.MainUiState
+import nx.scale.ui.MainViewModel
+import nx.scale.ui.screens.ScreenHome
+import nx.scale.ui.screens.ScreenSettings
+import nx.scale.ui.theme.LocalNexScaleExtra
+import nx.scale.ui.theme.NexScaleTheme
+import nx.scale.util.LocalAppStrings
+import nx.scale.util.stringsFor
 
 private enum class Tab { DISPLAY, SETTINGS }
 
@@ -74,13 +74,13 @@ class MainActivity : ComponentActivity() {
             val strings = remember(settings.language) { stringsFor(settings.language) }
 
             CompositionLocalProvider(LocalAppStrings provides strings) {
-                NxResTheme(
+                NexScaleTheme(
                     themeMode = settings.themeMode,
                     accentPalette = settings.accentPalette,
                     liquidGlass = settings.liquidGlass,
                     fontStyle = settings.fontStyle
                 ) {
-                    NxResAppRoot(vm = vm, uiState = uiState, settings = settings)
+                    NexScaleAppRoot(vm = vm, uiState = uiState, settings = settings)
                 }
             }
         }
@@ -88,9 +88,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppSettings) {
+private fun NexScaleAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppSettings) {
     val strings = LocalAppStrings.current
-    val extra = LocalNxResExtra.current
+    val extra = LocalNexScaleExtra.current
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -129,17 +129,20 @@ private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppS
         val tertiary = extra.tertiary
         val base = MaterialTheme.colorScheme.background
         Modifier.fillMaxSize().background(base).drawWithCache {
-            val r1 = size.minDimension * 0.85f
-            val r2 = size.minDimension * 0.75f
-            val r3 = size.minDimension * 0.55f
-            val orb1 = Brush.radialGradient(listOf(accent.copy(alpha = 0.38f), Color.Transparent), center = Offset(size.width * 0.18f, size.height * 0.18f), radius = r1)
-            val orb2 = Brush.radialGradient(listOf(tertiary.copy(alpha = 0.30f), Color.Transparent), center = Offset(size.width * 0.85f, size.height * 0.55f), radius = r2)
-            val orb3 = Brush.radialGradient(listOf(accent.copy(alpha = 0.20f), Color.Transparent), center = Offset(size.width * 0.30f, size.height * 0.88f), radius = r3)
+            val diagonal = Brush.linearGradient(
+                colors = listOf(accent.copy(alpha = 0.16f), Color.Transparent, tertiary.copy(alpha = 0.10f)),
+                start = Offset(0f, 0f),
+                end = Offset(size.width, size.height)
+            )
+            val softBottom = Brush.radialGradient(
+                colors = listOf(tertiary.copy(alpha = 0.10f), Color.Transparent),
+                center = Offset(size.width * 0.85f, size.height * 0.92f),
+                radius = size.minDimension * 0.9f
+            )
             onDrawBehind {
                 drawRect(color = base)
-                drawRect(brush = orb1)
-                drawRect(brush = orb2)
-                drawRect(brush = orb3)
+                drawRect(brush = diagonal)
+                drawRect(brush = softBottom)
             }
         }
     } else {
@@ -153,18 +156,21 @@ private fun NxResAppRoot(vm: MainViewModel, uiState: MainUiState, settings: AppS
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 val navContainer = if (extra.isLiquidGlass) {
-                    if (extra.isDark) MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.62f)
+                    if (extra.isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.72f)
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerLow
                 }
                 val navModifier = if (extra.isLiquidGlass) {
                     Modifier.navigationBarsPadding().drawWithCache {
                         val borderBrush = Brush.linearGradient(
-                            colors = listOf(Color.White.copy(alpha = 0.45f), extra.accent.copy(alpha = 0.18f), Color.White.copy(alpha = 0.06f)),
+                            colors = listOf(
+                                Color.White.copy(alpha = if (extra.isDark) 0.32f else 0.90f),
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+                            ),
                             start = Offset(0f, 0f),
                             end = Offset(size.width, size.height)
                         )
-                        val topLine = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent))
+                        val topLine = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent))
                         onDrawWithContent {
                             drawContent()
                             drawRect(brush = topLine)

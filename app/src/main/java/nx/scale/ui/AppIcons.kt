@@ -1,4 +1,4 @@
-package nex.res.ui
+package nx.scale.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType

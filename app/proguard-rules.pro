@@ -11,7 +11,7 @@
 -keep class * extends android.os.Binder { *; }
 
 # Keep app data classes
--keep class nex.res.data.** { *; }
+-keep class nx.scale.data.** { *; }
 
 # Keep Compose runtime essentials
 -keep class androidx.compose.** { *; }

@@ -1,8 +1,8 @@
-package nex.res.shell
+package nx.scale.shell
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import nex.res.data.DisplayState
+import nx.scale.data.DisplayState
 
 object DisplayManager {
     private val sizePhysicalRegex = Regex("""Physical size:\s*(\d+)x(\d+)""", RegexOption.IGNORE_CASE)

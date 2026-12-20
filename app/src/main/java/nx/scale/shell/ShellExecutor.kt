@@ -1,9 +1,9 @@
-package nex.res.shell
+package nx.scale.shell
 
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import nex.res.data.PrivilegeStatus
+import nx.scale.data.PrivilegeStatus
 import rikka.shizuku.Shizuku
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -19,7 +19,7 @@ data class CommandResult(
 }
 
 object ShellExecutor {
-    private const val TAG = "NxResShell"
+    private const val TAG = "NexScaleShell"
 
     suspend fun isRootAvailable(): Boolean = withContext(Dispatchers.IO) {
         runCatching {

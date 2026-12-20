@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NxRes</string>
+    <string name="app_name">NexScale</string>
     <string name="nav_display">화면</string>
     <string name="nav_settings">설정</string>
     <string name="status_root">Root 활성</string>
@@ -60,7 +60,7 @@
     <string name="method_root">Root (su)</string>
     <string name="method_shizuku">Shizuku</string>
     <string name="method_none">없음</string>
-    <string name="privilege_hint">NxRes는 Root를 우선합니다. Root가 없으면 Shizuku를 사용합니다. wm 명령을 적용하려면 권한을 허용하세요.</string>
+    <string name="privilege_hint">NexScale는 Root를 우선합니다. Root가 없으면 Shizuku를 사용합니다. wm 명령을 적용하려면 권한을 허용하세요.</string>
     <string name="error_no_privilege">활성 권한이 없습니다. Root를 활성화하거나 Shizuku 권한을 허용하세요.</string>
     <string name="error_invalid_values">잘못된 값입니다. 너비 >= 360, 높이 >= 640, 밀도 120–800.</string>
     <string name="error_command_failed">명령 실행에 실패했습니다.</string>

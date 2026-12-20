@@ -1,4 +1,4 @@
-package nex.res.data
+package nx.scale.data
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 

@@ -1,4 +1,4 @@
-package nex.res.ui.screens
+package nx.scale.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,19 +40,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import nex.res.data.DisplayState
-import nex.res.data.PendingChange
-import nex.res.data.PrivilegeStatus
-import nex.res.data.ResolutionProfile
-import nex.res.ui.AppIcons
-import nex.res.ui.GlassCard
-import nex.res.ui.PillButton
-import nex.res.ui.PillOutlinedButton
-import nex.res.ui.SectionTitle
-import nex.res.ui.StatusChip
-import nex.res.ui.glassDialogContainerColor
-import nex.res.ui.glassDialogModifier
-import nex.res.util.LocalAppStrings
+import nx.scale.data.DisplayState
+import nx.scale.data.PendingChange
+import nx.scale.data.PrivilegeStatus
+import nx.scale.data.ResolutionProfile
+import nx.scale.ui.AppIcons
+import nx.scale.ui.GlassCard
+import nx.scale.ui.PillButton
+import nx.scale.ui.PillOutlinedButton
+import nx.scale.ui.SectionTitle
+import nx.scale.ui.StatusChip
+import nx.scale.ui.glassDialogContainerColor
+import nx.scale.ui.glassDialogModifier
+import nx.scale.util.LocalAppStrings
 
 @Composable
 fun ScreenHome(
@@ -125,12 +125,11 @@ fun ScreenHome(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Header compact one line
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("NxRes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
+                Text("NexScale", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(s.manualAdjust, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.width(8.dp))
             StatusChip(status = privilegeStatus, compact = true, onClick = {
                 if (privilegeStatus == PrivilegeStatus.NONE) onRequestPermission() else onRefresh()
             })
@@ -325,6 +324,22 @@ private fun CompactNumField(
     imeAction: ImeAction = ImeAction.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
+    val extra = nx.scale.ui.theme.LocalNexScaleExtra.current
+    val glassColors = if (extra.isLiquidGlass) {
+        androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = extra.cardContainer.copy(alpha = 0.55f),
+            unfocusedContainerColor = extra.cardContainer.copy(alpha = 0.35f),
+            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+            unfocusedBorderColor = Color.White.copy(alpha = if (extra.isDark) 0.22f else 0.55f),
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            focusedLabelColor = MaterialTheme.colorScheme.primary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            cursorColor = MaterialTheme.colorScheme.primary
+        )
+    } else {
+        androidx.compose.material3.OutlinedTextFieldDefaults.colors()
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValue,
@@ -334,6 +349,7 @@ private fun CompactNumField(
         keyboardActions = keyboardActions,
         modifier = modifier.heightIn(min = 54.dp),
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+        colors = glassColors
     )
 }

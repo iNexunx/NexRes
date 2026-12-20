@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "nex.res"
+    namespace = "nx.scale"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "nex.res"
+        applicationId = "nx.scale"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

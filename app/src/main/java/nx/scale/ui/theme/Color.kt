@@ -1,4 +1,4 @@
-package nex.res.ui.theme
+package nx.scale.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

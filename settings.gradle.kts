@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NxRes"
+rootProject.name = "NexScale"
 include(":app")

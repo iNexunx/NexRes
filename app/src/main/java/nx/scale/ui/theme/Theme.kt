@@ -1,4 +1,4 @@
-package nex.res.ui.theme
+package nx.scale.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,11 +13,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import nex.res.data.AccentPalette
-import nex.res.data.FontStyleOption
-import nex.res.data.ThemeMode
+import nx.scale.data.AccentPalette
+import nx.scale.data.FontStyleOption
+import nx.scale.data.ThemeMode
 
-data class NxResExtraColors(
+data class NexScaleExtraColors(
     val isLiquidGlass: Boolean = false,
     val isAmoled: Boolean = false,
     val isDark: Boolean = false,
@@ -29,7 +29,7 @@ data class NxResExtraColors(
     val glassBottom: Color = Color.Transparent
 )
 
-val LocalNxResExtra = staticCompositionLocalOf { NxResExtraColors() }
+val LocalNexScaleExtra = staticCompositionLocalOf { NexScaleExtraColors() }
 
 private fun paletteSeed(p: AccentPalette): Color = when (p) {
     AccentPalette.DYNAMIC -> CobaltPrimary
@@ -74,7 +74,7 @@ private fun dynamicWithAmoled(base: ColorScheme, amoled: Boolean, accent: Color)
 }
 
 @Composable
-fun NxResTheme(
+fun NexScaleTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     accentPalette: AccentPalette = AccentPalette.DYNAMIC,
     liquidGlass: Boolean = true,
@@ -103,10 +103,10 @@ fun NxResTheme(
     val accent = baseScheme.primary
     val tertiary = baseScheme.tertiary
 
-    // Liquid glass: real translucent material as requested
+    // Liquid glass: clean frosted material
     val cardContainer = when {
-        liquidGlass && !dark -> Color.White.copy(alpha = 0.62f)
-        liquidGlass -> baseScheme.surfaceContainer.copy(alpha = 0.52f)
+        liquidGlass && !dark -> Color.White.copy(alpha = 0.72f)
+        liquidGlass -> baseScheme.surfaceContainerHigh.copy(alpha = 0.42f)
         amoled -> baseScheme.surfaceContainerLow
         else -> baseScheme.surfaceContainerLow
     }
@@ -117,7 +117,7 @@ fun NxResTheme(
     }
 
     CompositionLocalProvider(
-        LocalNxResExtra provides NxResExtraColors(
+        LocalNexScaleExtra provides NexScaleExtraColors(
             isLiquidGlass = liquidGlass,
             isAmoled = amoled,
             isDark = dark,
@@ -125,7 +125,7 @@ fun NxResTheme(
             tertiary = tertiary,
             cardContainer = cardContainer,
             cardBorder = cardBorder,
-            glassTop = Color.White.copy(alpha = if (dark) 0.14f else 0.22f),
+            glassTop = Color.White.copy(alpha = 0.10f),
             glassBottom = Color.Transparent
         )
     ) {

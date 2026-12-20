@@ -1,8 +1,8 @@
-package nex.res.ui.theme
+package nx.scale.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontFamily
-import nex.res.data.FontStyleOption
+import nx.scale.data.FontStyleOption
 
 fun typographyFor(option: FontStyleOption): Typography {
     val family = when (option) {

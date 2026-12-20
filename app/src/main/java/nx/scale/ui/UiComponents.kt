@@ -1,4 +1,4 @@
-package nex.res.ui
+package nx.scale.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -35,9 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import nex.res.data.PrivilegeStatus
-import nex.res.ui.theme.LocalNxResExtra
-import nex.res.util.LocalAppStrings
+import nx.scale.data.PrivilegeStatus
+import nx.scale.ui.theme.LocalNexScaleExtra
+import nx.scale.util.LocalAppStrings
 
 @Composable
 fun GlassCard(
@@ -45,14 +45,13 @@ fun GlassCard(
     corner: Dp = 20.dp,
     content: @Composable () -> Unit
 ) {
-    val extra = LocalNxResExtra.current
+    val extra = LocalNexScaleExtra.current
     val shape = RoundedCornerShape(corner)
     val borderBrush = if (extra.isLiquidGlass) {
         Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = 0.45f),
-                extra.accent.copy(alpha = 0.18f),
-                Color.White.copy(alpha = 0.06f)
+                Color.White.copy(alpha = if (extra.isDark) 0.32f else 0.90f),
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
             ),
             start = Offset(0f, 0f),
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
@@ -60,7 +59,7 @@ fun GlassCard(
     } else {
         Brush.linearGradient(listOf(extra.cardBorder, extra.cardBorder))
     }
-    val borderWidth = if (extra.isLiquidGlass) 1.2.dp else 1.dp
+    val borderWidth = if (extra.isLiquidGlass) 1.dp else 1.dp
     Card(
         modifier = modifier
             .border(BorderStroke(borderWidth, borderBrush), shape)
@@ -172,13 +171,12 @@ fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun glassDialogModifier(shape: RoundedCornerShape = RoundedCornerShape(24.dp)): Modifier {
-    val extra = LocalNxResExtra.current
+    val extra = LocalNexScaleExtra.current
     val borderBrush = if (extra.isLiquidGlass) {
         Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = 0.45f),
-                extra.accent.copy(alpha = 0.18f),
-                Color.White.copy(alpha = 0.06f)
+                Color.White.copy(alpha = if (extra.isDark) 0.32f else 0.90f),
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
             ),
             start = Offset(0f, 0f),
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
@@ -186,7 +184,7 @@ fun glassDialogModifier(shape: RoundedCornerShape = RoundedCornerShape(24.dp)): 
     } else {
         Brush.linearGradient(listOf(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.outlineVariant))
     }
-    val borderWidth = if (extra.isLiquidGlass) 1.2.dp else 1.dp
+    val borderWidth = if (extra.isLiquidGlass) 1.dp else 1.dp
     return Modifier.border(BorderStroke(borderWidth, borderBrush), shape).then(
         if (extra.isLiquidGlass) Modifier.drawWithCache {
             val grad = Brush.verticalGradient(listOf(extra.glassTop, extra.glassBottom))
@@ -197,10 +195,10 @@ fun glassDialogModifier(shape: RoundedCornerShape = RoundedCornerShape(24.dp)): 
 
 @Composable
 fun glassDialogContainerColor(): Color {
-    val extra = LocalNxResExtra.current
+    val extra = LocalNexScaleExtra.current
     return when {
-        extra.isLiquidGlass && !extra.isDark -> Color.White.copy(alpha = 0.62f)
-        extra.isLiquidGlass -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.52f)
+        extra.isLiquidGlass && !extra.isDark -> Color.White.copy(alpha = 0.72f)
+        extra.isLiquidGlass -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f)
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
 }

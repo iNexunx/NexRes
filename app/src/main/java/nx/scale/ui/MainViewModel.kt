@@ -1,4 +1,4 @@
-package nex.res.ui
+package nx.scale.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -10,18 +10,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import nex.res.data.AccentPalette
-import nex.res.data.AppLanguage
-import nex.res.data.AppSettings
-import nex.res.data.DisplayState
-import nex.res.data.FontStyleOption
-import nex.res.data.PendingChange
-import nex.res.data.PrivilegeStatus
-import nex.res.data.ResolutionProfile
-import nex.res.data.SettingsRepository
-import nex.res.data.ThemeMode
-import nex.res.shell.DisplayManager
-import nex.res.shell.ShellExecutor
+import nx.scale.data.AccentPalette
+import nx.scale.data.AppLanguage
+import nx.scale.data.AppSettings
+import nx.scale.data.DisplayState
+import nx.scale.data.FontStyleOption
+import nx.scale.data.PendingChange
+import nx.scale.data.PrivilegeStatus
+import nx.scale.data.ResolutionProfile
+import nx.scale.data.SettingsRepository
+import nx.scale.data.ThemeMode
+import nx.scale.shell.DisplayManager
+import nx.scale.shell.ShellExecutor
 import rikka.shizuku.Shizuku
 
 data class UiMessage(val code: String, val isError: Boolean = false)

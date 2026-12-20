@@ -1,6 +1,6 @@
-# NxRes
+# NexScale
 
-**NxRes** (`nex.res`) es una app Android en Kotlin + Jetpack Compose (Material 3) para gestionar la resolución (`wm size`) y densidad (`wm density`) de pantalla usando **Root** o **Shizuku**.
+**NexScale** (`nx.scale`) es una app Android en Kotlin + Jetpack Compose (Material 3) para gestionar la resolución (`wm size`) y densidad (`wm density`) de pantalla usando **Root** o **Shizuku**.
 
 ## Características
 - Detección automática y reactiva de privilegios (prioriza Root, luego Shizuku).
@@ -29,4 +29,4 @@ Local (si tienes Android SDK/Gradle):
 ```
 
 ## Nota de seguridad
-Cambiar resolución/densidad puede dejar la UI incómoda en algunos dispositivos. NxRes incluye reversión automática a los 7s si no confirmas el cambio.
+Cambiar resolución/densidad puede dejar la UI incómoda en algunos dispositivos. NexScale incluye reversión automática a los 7s si no confirmas el cambio.

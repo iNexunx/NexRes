@@ -1,7 +1,7 @@
-package nex.res.util
+package nx.scale.util
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import nex.res.data.AppLanguage
+import nx.scale.data.AppLanguage
 
 data class AppStrings(
     val language: AppLanguage,
@@ -83,7 +83,7 @@ data class AppStrings(
 private fun es() = AppStrings(
     language = AppLanguage.SPANISH,
     navDisplay = "Pantalla", navSettings = "Ajustes",
-    statusRoot = "Root Activo", statusShizuku = "Shizuku Activo", statusNone = "Sin Permisos", statusChecking = "Verificando…",
+    statusRoot = "Root Activo", statusShizuku = "Shizuku Activo", statusNone = "Sin acceso", statusChecking = "Verificando…",
     grantPermission = "Dar permiso", recheckPermissions = "Re-verificar",
     currentState = "Estado actual", physicalLabel = "Física", currentLabel = "Actual", physicalResolution = "Resolución física", currentResolution = "Resolución actual",
     physicalDensity = "Densidad física", currentDensity = "Densidad actual", resetOriginal = "Restaurar original", refresh = "Actualizar",
@@ -99,7 +99,7 @@ private fun es() = AppStrings(
     settingsAccent = "Color de acento", accentDynamic = "Dinámico", settingsLanguage = "Idioma",
     settingsFont = "Fuente", fontSystem = "Sistema", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Privilegios", activeMethod = "Método activo", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "Ninguno",
-    privilegeHint = "NxRes prioriza Root automáticamente. Si no hay Root, usa Shizuku. Otorga permiso para aplicar comandos wm.",
+    privilegeHint = "NexScale prioriza Root automáticamente. Si no hay Root, usa Shizuku. Otorga permiso para aplicar comandos wm.",
     errorNoPrivilege = "No hay privilegios activos. Activa Root o concede permiso a Shizuku.",
     errorInvalidValues = "Valores inválidos. Ancho >= 360, Alto >= 640, Densidad 120–800.",
     errorCommandFailed = "No se pudo ejecutar el comando.", errorShizukuNotAvailable = "Shizuku no está disponible o no está en ejecución.",
@@ -110,7 +110,7 @@ private fun es() = AppStrings(
 private fun en() = es().copy(
     language = AppLanguage.ENGLISH,
     navDisplay = "Display", navSettings = "Settings",
-    statusRoot = "Root Active", statusShizuku = "Shizuku Active", statusNone = "No Permissions", statusChecking = "Checking…",
+    statusRoot = "Root Active", statusShizuku = "Shizuku Active", statusNone = "No access", statusChecking = "Checking…",
     grantPermission = "Grant permission", recheckPermissions = "Re-check permissions",
     currentState = "Current state", physicalLabel = "Physical", currentLabel = "Current", physicalResolution = "Physical resolution", currentResolution = "Current resolution",
     physicalDensity = "Physical density", currentDensity = "Current density", resetOriginal = "Restore original", refresh = "Refresh",
@@ -126,7 +126,7 @@ private fun en() = es().copy(
     settingsAccent = "Accent color", accentDynamic = "Dynamic", settingsLanguage = "Language",
     settingsFont = "Font", fontSystem = "System", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Privileges", activeMethod = "Active method", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "None",
-    privilegeHint = "NxRes prioritizes Root automatically. If Root is unavailable, it uses Shizuku. Grant permission to apply wm commands.",
+    privilegeHint = "NexScale prioritizes Root automatically. If Root is unavailable, it uses Shizuku. Grant permission to apply wm commands.",
     errorNoPrivilege = "No active privileges. Enable Root or grant Shizuku permission.",
     errorInvalidValues = "Invalid values. Width >= 360, Height >= 640, Density 120–800.",
     errorCommandFailed = "Failed to execute the command.", errorShizukuNotAvailable = "Shizuku is not available or not running.",
@@ -137,7 +137,7 @@ private fun en() = es().copy(
 private fun pt() = es().copy(
     language = AppLanguage.PORTUGUESE,
     navDisplay = "Tela", navSettings = "Ajustes",
-    statusRoot = "Root Ativo", statusShizuku = "Shizuku Ativo", statusNone = "Sem Permissões", statusChecking = "Verificando…",
+    statusRoot = "Root Ativo", statusShizuku = "Shizuku Ativo", statusNone = "Sem acesso", statusChecking = "Verificando…",
     grantPermission = "Dar permissão", recheckPermissions = "Re-verificar",
     currentState = "Estado atual", physicalLabel = "Física", currentLabel = "Atual", physicalResolution = "Resolução física", currentResolution = "Resolução atual",
     physicalDensity = "Densidade física", currentDensity = "Densidade atual", resetOriginal = "Restaurar original", refresh = "Atualizar",
@@ -153,7 +153,7 @@ private fun pt() = es().copy(
     settingsAccent = "Cor de destaque", accentDynamic = "Dinâmico", settingsLanguage = "Idioma",
     settingsFont = "Fonte", fontSystem = "Sistema", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Privilégios", activeMethod = "Método ativo", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "Nenhum",
-    privilegeHint = "O NxRes prioriza Root automaticamente. Se não houver Root, usa Shizuku. Conceda permissão para aplicar comandos wm.",
+    privilegeHint = "O NexScale prioriza Root automaticamente. Se não houver Root, usa Shizuku. Conceda permissão para aplicar comandos wm.",
     errorNoPrivilege = "Sem privilégios ativos. Ative Root ou conceda permissão ao Shizuku.",
     errorInvalidValues = "Valores inválidos. Largura >= 360, Altura >= 640, Densidade 120–800.",
     errorCommandFailed = "Falha ao executar o comando.", errorShizukuNotAvailable = "Shizuku não está disponível ou não está em execução.",
@@ -164,7 +164,7 @@ private fun pt() = es().copy(
 private fun fr() = en().copy(
     language = AppLanguage.FRENCH,
     navDisplay = "Écran", navSettings = "Réglages",
-    statusRoot = "Root actif", statusShizuku = "Shizuku actif", statusNone = "Aucune permission", statusChecking = "Vérification…",
+    statusRoot = "Root actif", statusShizuku = "Shizuku actif", statusNone = "Sans accès", statusChecking = "Vérification…",
     grantPermission = "Autoriser", recheckPermissions = "Revérifier",
     currentState = "État actuel", physicalLabel = "Physique", currentLabel = "Actuelle", physicalResolution = "Résolution physique", currentResolution = "Résolution actuelle",
     physicalDensity = "Densité physique", currentDensity = "Densité actuelle", resetOriginal = "Restaurer l'original", refresh = "Actualiser",
@@ -180,7 +180,7 @@ private fun fr() = en().copy(
     settingsAccent = "Couleur d'accent", accentDynamic = "Dynamique", settingsLanguage = "Langue",
     settingsFont = "Police", fontSystem = "Système", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Privilèges", activeMethod = "Méthode active", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "Aucun",
-    privilegeHint = "NxRes priorise Root automatiquement. Si Root est indisponible, il utilise Shizuku. Accordez la permission pour appliquer les commandes wm.",
+    privilegeHint = "NexScale priorise Root automatiquement. Si Root est indisponible, il utilise Shizuku. Accordez la permission pour appliquer les commandes wm.",
     errorNoPrivilege = "Aucun privilège actif. Activez Root ou accordez la permission Shizuku.",
     errorInvalidValues = "Valeurs invalides. Largeur >= 360, Hauteur >= 640, Densité 120–800.",
     errorCommandFailed = "Échec de l'exécution de la commande.", errorShizukuNotAvailable = "Shizuku n'est pas disponible ou n'est pas en cours d'exécution.",
@@ -191,7 +191,7 @@ private fun fr() = en().copy(
 private fun de() = en().copy(
     language = AppLanguage.GERMAN,
     navDisplay = "Display", navSettings = "Einstellungen",
-    statusRoot = "Root aktiv", statusShizuku = "Shizuku aktiv", statusNone = "Keine Berechtigungen", statusChecking = "Prüfen…",
+    statusRoot = "Root aktiv", statusShizuku = "Shizuku aktiv", statusNone = "Kein Zugriff", statusChecking = "Prüfen…",
     grantPermission = "Erlauben", recheckPermissions = "Prüfen",
     currentState = "Aktueller Status", physicalLabel = "Physisch", currentLabel = "Aktuell", physicalResolution = "Physische Auflösung", currentResolution = "Aktuelle Auflösung",
     physicalDensity = "Physische Dichte", currentDensity = "Aktuelle Dichte", resetOriginal = "Original wiederherstellen", refresh = "Aktualisieren",
@@ -207,7 +207,7 @@ private fun de() = en().copy(
     settingsAccent = "Akzentfarbe", accentDynamic = "Dynamisch", settingsLanguage = "Sprache",
     settingsFont = "Schriftart", fontSystem = "System", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Berechtigungen", activeMethod = "Aktive Methode", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "Keine",
-    privilegeHint = "NxRes priorisiert Root automatisch. Wenn Root nicht verfügbar ist, wird Shizuku verwendet. Erteilen Sie die Berechtigung, um wm-Befehle auszuführen.",
+    privilegeHint = "NexScale priorisiert Root automatisch. Wenn Root nicht verfügbar ist, wird Shizuku verwendet. Erteilen Sie die Berechtigung, um wm-Befehle auszuführen.",
     errorNoPrivilege = "Keine aktiven Berechtigungen. Aktivieren Sie Root oder erteilen Sie die Shizuku-Berechtigung.",
     errorInvalidValues = "Ungültige Werte. Breite >= 360, Höhe >= 640, Dichte 120–800.",
     errorCommandFailed = "Befehl konnte nicht ausgeführt werden.", errorShizukuNotAvailable = "Shizuku ist nicht verfügbar oder läuft nicht.",
@@ -218,7 +218,7 @@ private fun de() = en().copy(
 private fun itLang() = en().copy(
     language = AppLanguage.ITALIAN,
     navDisplay = "Schermo", navSettings = "Impostazioni",
-    statusRoot = "Root attivo", statusShizuku = "Shizuku attivo", statusNone = "Nessun permesso", statusChecking = "Verifica…",
+    statusRoot = "Root attivo", statusShizuku = "Shizuku attivo", statusNone = "Nessun accesso", statusChecking = "Verifica…",
     grantPermission = "Consenti", recheckPermissions = "Ricontrolla",
     currentState = "Stato attuale", physicalLabel = "Fisica", currentLabel = "Attuale", physicalResolution = "Risoluzione fisica", currentResolution = "Risoluzione attuale",
     physicalDensity = "Densità fisica", currentDensity = "Densità attuale", resetOriginal = "Ripristina originale", refresh = "Aggiorna",
@@ -234,7 +234,7 @@ private fun itLang() = en().copy(
     settingsAccent = "Colore accento", accentDynamic = "Dinamico", settingsLanguage = "Lingua",
     settingsFont = "Carattere", fontSystem = "Sistema", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "Privilegi", activeMethod = "Metodo attivo", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "Nessuno",
-    privilegeHint = "NxRes dà priorità a Root automaticamente. Se Root non è disponibile, usa Shizuku. Concedi il permesso per applicare i comandi wm.",
+    privilegeHint = "NexScale dà priorità a Root automaticamente. Se Root non è disponibile, usa Shizuku. Concedi il permesso per applicare i comandi wm.",
     errorNoPrivilege = "Nessun privilegio attivo. Abilita Root o concedi il permesso a Shizuku.",
     errorInvalidValues = "Valori non validi. Larghezza >= 360, Altezza >= 640, Densità 120–800.",
     errorCommandFailed = "Impossibile eseguire il comando.", errorShizukuNotAvailable = "Shizuku non è disponibile o non è in esecuzione.",
@@ -261,7 +261,7 @@ private fun ja() = en().copy(
     settingsAccent = "アクセントカラー", accentDynamic = "ダイナミック", settingsLanguage = "言語",
     settingsFont = "フォント", fontSystem = "システム", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "権限", activeMethod = "使用中の方法", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "なし",
-    privilegeHint = "NxRes は Root を優先します。Root がない場合は Shizuku を使用します。wm コマンドを適用するには権限を許可してください。",
+    privilegeHint = "NexScale は Root を優先します。Root がない場合は Shizuku を使用します。wm コマンドを適用するには権限を許可してください。",
     errorNoPrivilege = "有効な権限がありません。Root を有効にするか Shizuku 権限を許可してください。",
     errorInvalidValues = "無効な値です。幅 >= 360、高さ >= 640、密度 120–800。",
     errorCommandFailed = "コマンドの実行に失敗しました。", errorShizukuNotAvailable = "Shizuku が利用できないか実行されていません。",
@@ -288,7 +288,7 @@ private fun ko() = en().copy(
     settingsAccent = "강조 색상", accentDynamic = "동적", settingsLanguage = "언어",
     settingsFont = "글꼴", fontSystem = "시스템", fontSans = "Sans", fontSerif = "Serif", fontMono = "Mono", fontDisplay = "Display",
     settingsPrivileges = "권한", activeMethod = "활성 방법", methodRoot = "Root (su)", methodShizuku = "Shizuku", methodNone = "없음",
-    privilegeHint = "NxRes는 Root를 우선합니다. Root가 없으면 Shizuku를 사용합니다. wm 명령을 적용하려면 권한을 허용하세요.",
+    privilegeHint = "NexScale는 Root를 우선합니다. Root가 없으면 Shizuku를 사용합니다. wm 명령을 적용하려면 권한을 허용하세요.",
     errorNoPrivilege = "활성 권한이 없습니다. Root를 활성화하거나 Shizuku 권한을 허용하세요.",
     errorInvalidValues = "잘못된 값입니다. 너비 >= 360, 높이 >= 640, 밀도 120–800.",
     errorCommandFailed = "명령 실행에 실패했습니다.", errorShizukuNotAvailable = "Shizuku를 사용할 수 없거나 실행 중이 아닙니다.",

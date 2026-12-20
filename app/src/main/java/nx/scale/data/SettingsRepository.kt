@@ -1,4 +1,4 @@
-package nex.res.data
+package nx.scale.data
 
 import android.content.Context
 import org.json.JSONArray
@@ -15,7 +15,7 @@ data class AppSettings(
 )
 
 class SettingsRepository(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("nxres_settings", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("nxscale_settings", Context.MODE_PRIVATE)
 
     fun readSnapshot(): AppSettings {
         val theme = runCatching { ThemeMode.valueOf(prefs.getString("theme_mode", ThemeMode.SYSTEM.name)!!) }.getOrDefault(ThemeMode.SYSTEM)

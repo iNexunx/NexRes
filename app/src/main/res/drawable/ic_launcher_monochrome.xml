@@ -4,18 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M33,29 L75,29 Q79,29 79,33 L79,75 Q79,79 75,79 L33,79 Q29,79 29,75 L29,33 Q29,29 33,29 Z"
-        android:strokeWidth="2.6" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000"/>
-    <path android:pathData="M36,35 L72,35 Q74,35 74,37 L74,71 Q74,73 72,73 L36,73 Q34,73 34,71 L34,37 Q34,35 36,35 Z"
-        android:strokeWidth="1" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000"/>
-    <path android:pathData="M24,33 L24,24 L33,24" android:strokeWidth="2.4" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M75,24 L84,24 L84,33" android:strokeWidth="2.4" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M24,75 L24,84 L33,84" android:strokeWidth="2.4" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M75,84 L84,84 L84,75" android:strokeWidth="2.4" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M44,54 L64,54 M54,46 L54,62" android:strokeWidth="2.2" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round"/>
-    <path android:pathData="M46.5,51.5 L44,54 L46.5,56.5 M61.5,51.5 L64,54 L61.5,56.5 M51.5,48.5 L54,46 L56.5,48.5 M51.5,59.5 L54,62 L56.5,59.5"
-        android:strokeWidth="1.8" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M54,54m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" android:fillColor="#FFFFFFFF"/>
-    <path android:pathData="M46,70 L46,73 M50,69 L50,73 M54,68 L54,73 M58,69 L58,73 M62,70 L62,73"
-        android:strokeWidth="1.4" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round"/>
+
+    <!-- Card 1: base screen -->
+    <path
+        android:pathData="M48,28 L70,28 Q76,28 76,34 L76,66 Q76,72 70,72 L48,72 Q42,72 42,66 L42,34 Q42,28 48,28 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Card 2: compact card -->
+    <path
+        android:pathData="M34,48 L54,48 Q60,48 60,54 L60,72 Q60,78 54,78 L34,78 Q28,78 28,72 L28,54 Q28,48 34,48 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Arrow as a clear shape: draw as filled polygon (will merge in union, still one silhouette). 
+         Instead add small corner square accent as negative by exclusion not possible. 
+         Keep simple: the two-card silhouette is the icon. -->
 </vector>
