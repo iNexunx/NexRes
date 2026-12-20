@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,9 +40,9 @@ import nex.res.util.LocalAppStrings
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val extra = LocalNxResExtra.current
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     val borderBrush = if (extra.isLiquidGlass) {
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), extra.cardBorder.copy(alpha = 0.4f)))
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), extra.cardBorder.copy(alpha = 0.5f)))
     } else {
         Brush.verticalGradient(listOf(extra.cardBorder, extra.cardBorder))
     }
@@ -49,7 +50,7 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         modifier = modifier.border(BorderStroke(1.dp, borderBrush), shape),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = extra.cardContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (extra.isLiquidGlass) 0.dp else 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (extra.isLiquidGlass) 0.dp else 1.dp)
     ) { content() }
 }
 
@@ -59,18 +60,19 @@ fun PillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    compact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.primary,
     contentColor: Color = MaterialTheme.colorScheme.onPrimary
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(46.dp),
+        modifier = modifier.height(if (compact) 34.dp else 44.dp),
         enabled = enabled,
         shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 4.dp else 8.dp)
     ) {
-        Text(text, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(text, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -79,27 +81,28 @@ fun PillOutlinedButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    compact: Boolean = false
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(46.dp),
+        modifier = modifier.height(if (compact) 30.dp else 44.dp),
         enabled = enabled,
         shape = RoundedCornerShape(50),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = if (compact) 10.dp else 18.dp, vertical = if (compact) 2.dp else 8.dp)
     ) {
-        Text(text, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(text, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge)
     }
 }
 
 @Composable
-fun StatusChip(status: PrivilegeStatus, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun StatusChip(status: PrivilegeStatus, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val s = LocalAppStrings.current
     val (label, bg, fg) = when (status) {
-        PrivilegeStatus.ROOT -> Triple(s.statusRoot, Color(0xFF1F8F5F).copy(alpha = 0.18f), Color(0xFF3DDC97))
+        PrivilegeStatus.ROOT -> Triple(s.statusRoot, Color(0xFF1F8F5F).copy(alpha = 0.18f), Color(0xFF2EBD85))
         PrivilegeStatus.SHIZUKU -> Triple(s.statusShizuku, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), MaterialTheme.colorScheme.primary)
-        PrivilegeStatus.NONE -> Triple(s.statusNone, Color(0xFFE04A5A).copy(alpha = 0.16f), Color(0xFFFF7A86))
+        PrivilegeStatus.NONE -> Triple(s.statusNone, Color(0xFFE04A5A).copy(alpha = 0.16f), Color(0xFFE05A68))
         PrivilegeStatus.CHECKING -> Triple(s.statusChecking, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), MaterialTheme.colorScheme.onSurfaceVariant)
     }
     val shape = RoundedCornerShape(50)
@@ -109,12 +112,12 @@ fun StatusChip(status: PrivilegeStatus, onClick: () -> Unit, modifier: Modifier 
             .background(bg)
             .border(1.dp, fg.copy(alpha = 0.35f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) 5.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(fg))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        Box(modifier = Modifier.size(if (compact) 6.dp else 8.dp).clip(CircleShape).background(fg))
+        Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
+        Text(label, color = fg, style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
     }
 }
 
@@ -122,7 +125,7 @@ fun StatusChip(status: PrivilegeStatus, onClick: () -> Unit, modifier: Modifier 
 fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
@@ -134,27 +137,27 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier) {
 @Composable
 fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 fun SegmentedPillOption(selected: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
-    val bg = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
-    val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+    val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+    val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val border = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     Box(
         modifier = modifier
             .clip(shape)
             .background(bg)
             .border(1.dp, border, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false)
+        Text(label, color = fg, style = MaterialTheme.typography.labelSmall, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }

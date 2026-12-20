@@ -10,15 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,8 +37,8 @@ import nex.res.data.DisplayState
 import nex.res.data.PendingChange
 import nex.res.data.PrivilegeStatus
 import nex.res.data.ResolutionProfile
+import nex.res.ui.AppIcons
 import nex.res.ui.GlassCard
-import nex.res.ui.InfoRow
 import nex.res.ui.PillButton
 import nex.res.ui.PillOutlinedButton
 import nex.res.ui.SectionTitle
@@ -102,7 +94,6 @@ fun ScreenHome(
             if (w != null && w > 0) heightText = (w / ratio).toInt().coerceAtLeast(1).toString()
         }
     }
-
     fun onHeightChanged(newVal: String) {
         val filtered = newVal.filter { it.isDigit() }.take(5)
         heightText = filtered
@@ -113,142 +104,130 @@ fun ScreenHome(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item(key = "header") {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("NxRes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
-                    Text(s.manualAdjust, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Spacer(Modifier.width(8.dp))
-                StatusChip(status = privilegeStatus, onClick = {
-                    if (privilegeStatus == PrivilegeStatus.NONE) onRequestPermission() else onRefresh()
-                })
+        // Header compact one line
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("NxRes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
+                Text(s.manualAdjust, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            Spacer(Modifier.width(8.dp))
+            StatusChip(status = privilegeStatus, compact = true, onClick = {
+                if (privilegeStatus == PrivilegeStatus.NONE) onRequestPermission() else onRefresh()
+            })
         }
 
-        item(key = "state") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle(s.currentState)
-                        IconButton(onClick = onRefresh) {
-                            Icon(Icons.Default.Refresh, contentDescription = s.refresh, tint = MaterialTheme.colorScheme.primary)
+        // Estado actual: 2 columns side by side, Reset in header
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(s.currentState)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
+                            Icon(AppIcons.Refresh, contentDescription = s.refresh, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }
-                    }
-                    val physRes = if (displayState.physicalWidth != null && displayState.physicalHeight != null) "${displayState.physicalWidth} x ${displayState.physicalHeight}" else s.unknown
-                    val curRes = if (displayState.currentWidth != null && displayState.currentHeight != null) "${displayState.currentWidth} x ${displayState.currentHeight}" else s.unknown
-                    val physDen = displayState.physicalDensity?.let { "$it dpi" } ?: s.unknown
-                    val curDen = displayState.currentDensity?.let { "$it dpi" } ?: s.unknown
-                    InfoRow(s.physicalResolution, physRes)
-                    InfoRow(s.currentResolution, curRes)
-                    InfoRow(s.physicalDensity, physDen)
-                    InfoRow(s.currentDensity, curDen)
-                    Spacer(Modifier.height(4.dp))
-                    PillOutlinedButton(text = s.resetOriginal, onClick = onReset, modifier = Modifier.fillMaxWidth(), enabled = !isLoading)
-                }
-            }
-        }
-
-        item(key = "manual") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(s.manualAdjust)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = widthText,
-                            onValueChange = { onWidthChanged(it) },
-                            label = { Text(s.widthPx, maxLines = 1) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                        )
-                        OutlinedTextField(
-                            value = heightText,
-                            onValueChange = { onHeightChanged(it) },
-                            label = { Text(s.heightPx, maxLines = 1) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                        )
-                    }
-                    OutlinedTextField(
-                        value = densityText,
-                        onValueChange = { densityText = it.filter { c -> c.isDigit() }.take(4) },
-                        label = { Text(s.densityDpi, maxLines = 1) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                    )
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(if (keepAspect) Icons.Default.Link else Icons.Default.LinkOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(s.keepAspectRatio, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Switch(checked = keepAspect, onCheckedChange = { keepAspect = it })
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        PillOutlinedButton(text = s.applyResolution, onClick = { onApply(widthText.toIntOrNull(), heightText.toIntOrNull(), null, true, false) }, modifier = Modifier.weight(1f), enabled = !isLoading)
-                        PillOutlinedButton(text = s.applyDensity, onClick = { onApply(null, null, densityText.toIntOrNull(), false, true) }, modifier = Modifier.weight(1f), enabled = !isLoading)
-                    }
-                    PillButton(text = s.applyChanges, onClick = { onApply(widthText.toIntOrNull(), heightText.toIntOrNull(), densityText.toIntOrNull(), true, true) }, modifier = Modifier.fillMaxWidth(), enabled = !isLoading)
-                }
-            }
-        }
-
-        item(key = "profiles_header") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle(s.profiles)
-                        IconButton(onClick = {
-                            profileName = "${widthText}x${heightText}@${densityText}"
-                            showSaveDialog = true
-                        }) {
-                            Icon(Icons.Default.Add, contentDescription = s.saveProfile, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    if (profiles.isEmpty()) {
-                        Text(s.profilesEmpty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        PillOutlinedButton(text = s.resetOriginal, onClick = onReset, modifier = Modifier.height(32.dp), compact = true, enabled = !isLoading)
                     }
                 }
-            }
-        }
-
-        items(profiles, key = { it.id }) { profile ->
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                val physRes = if (displayState.physicalWidth != null && displayState.physicalHeight != null) "${displayState.physicalWidth}×${displayState.physicalHeight}" else s.unknown
+                val curRes = if (displayState.currentWidth != null && displayState.currentHeight != null) "${displayState.currentWidth}×${displayState.currentHeight}" else s.unknown
+                val physDen = displayState.physicalDensity?.let { "$it dpi" } ?: s.unknown
+                val curDen = displayState.currentDensity?.let { "$it dpi" } ?: s.unknown
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(profile.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${profile.width} x ${profile.height} · ${profile.density} dpi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.physicalLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(physRes, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(physDen, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    PillOutlinedButton(text = s.apply, onClick = { onApplyProfile(profile) }, modifier = Modifier.height(38.dp))
-                    IconButton(onClick = { onDeleteProfile(profile.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = s.delete, tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(s.currentLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                        Text(curRes, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
+                        Text(curDen, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }
         }
 
-        item(key = "bottom_spacer") { Spacer(Modifier.height(8.dp)) }
+        // Ajuste manual: 3 columns row + keep aspect row + single apply button
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(s.manualAdjust)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    CompactNumField(value = widthText, onValue = { onWidthChanged(it) }, label = s.widthPx, modifier = Modifier.weight(1f))
+                    CompactNumField(value = heightText, onValue = { onHeightChanged(it) }, label = s.heightPx, modifier = Modifier.weight(1f))
+                    CompactNumField(value = densityText, onValue = { densityText = it.filter { c -> c.isDigit() }.take(4) }, label = s.densityDpi, modifier = Modifier.weight(1f))
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(if (keepAspect) AppIcons.Link else AppIcons.LinkOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(s.keepAspectRatio, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Switch(checked = keepAspect, onCheckedChange = { keepAspect = it })
+                }
+                PillButton(
+                    text = s.applyChanges,
+                    onClick = {
+                        val w = widthText.toIntOrNull()
+                        val h = heightText.toIntOrNull()
+                        val d = densityText.toIntOrNull()
+                        val cur = displayState
+                        val resChanged = (w != null && h != null && (cur.currentWidth == null || cur.currentHeight == null || w != cur.currentWidth || h != cur.currentHeight))
+                        val denChanged = (d != null && (cur.currentDensity == null || d != cur.currentDensity))
+                        onApply(w, h, d, resChanged, denChanged)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                    enabled = !isLoading
+                )
+            }
+        }
+
+        // Perfiles guardados: visible at bottom, compact 44dp rows
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(s.profiles)
+                    IconButton(onClick = {
+                        profileName = "${widthText}x${heightText}@${densityText}"
+                        showSaveDialog = true
+                    }, modifier = Modifier.size(32.dp)) {
+                        Icon(AppIcons.Add, contentDescription = s.saveProfile, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    }
+                }
+                if (profiles.isEmpty()) {
+                    Text(s.profilesEmpty, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                } else {
+                    profiles.take(3).forEach { profile ->
+                        Row(modifier = Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(profile.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${profile.width}×${profile.height} · ${profile.density}dpi", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            PillOutlinedButton(text = s.apply, onClick = { onApplyProfile(profile) }, modifier = Modifier.height(30.dp), compact = true)
+                            IconButton(onClick = { onDeleteProfile(profile.id) }, modifier = Modifier.size(32.dp)) {
+                                Icon(AppIcons.Delete, contentDescription = s.delete, tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            title = { Text(s.saveProfile) },
+            title = { Text(s.saveProfile, maxLines = 1) },
             text = {
                 OutlinedTextField(
                     value = profileName,
                     onValueChange = { profileName = it.take(40) },
-                    label = { Text(s.profileName) },
+                    label = { Text(s.profileName, maxLines = 1) },
                     singleLine = true,
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
                 )
@@ -269,30 +248,39 @@ fun ScreenHome(
     if (pendingChange != null) {
         AlertDialog(
             onDismissRequest = { /* block dismiss */ },
-            title = { Text(s.confirmTitle) },
+            title = { Text(s.confirmTitle, maxLines = 1) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(s.confirmMessage)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(s.confirmMessage, style = MaterialTheme.typography.bodyMedium)
                     val details = buildList {
-                        if (pendingChange.applyResolution && pendingChange.newWidth != null && pendingChange.newHeight != null) {
-                            add("${s.currentResolution}: ${pendingChange.newWidth} x ${pendingChange.newHeight}")
-                        }
-                        if (pendingChange.applyDensity && pendingChange.newDensity != null) {
-                            add("${s.currentDensity}: ${pendingChange.newDensity} dpi")
-                        }
+                        if (pendingChange.applyResolution && pendingChange.newWidth != null && pendingChange.newHeight != null) add("${s.currentResolution}: ${pendingChange.newWidth}×${pendingChange.newHeight}")
+                        if (pendingChange.applyDensity && pendingChange.newDensity != null) add("${s.currentDensity}: ${pendingChange.newDensity} dpi")
                     }.joinToString("\n")
-                    if (details.isNotBlank()) Text(details, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(4.dp))
+                    if (details.isNotBlank()) Text(details, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     Text(
                         s.autoRevertIn(countdownSeconds),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         color = if (countdownSeconds <= 3) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 }
             },
-            confirmButton = { PillButton(text = s.confirmKeep, onClick = onConfirm) },
-            dismissButton = { PillOutlinedButton(text = s.confirmRevert, onClick = onRevert) }
+            confirmButton = { PillButton(text = s.confirmKeep, onClick = onConfirm, modifier = Modifier.height(40.dp), compact = true) },
+            dismissButton = { PillOutlinedButton(text = s.confirmRevert, onClick = onRevert, modifier = Modifier.height(40.dp), compact = true) }
         )
     }
+}
+
+@Composable
+private fun CompactNumField(value: String, onValue: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValue,
+        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier.height(56.dp),
+        textStyle = MaterialTheme.typography.bodyMedium,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    )
 }

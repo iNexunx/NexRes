@@ -12,8 +12,8 @@ android {
         applicationId = "nex.res"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -60,9 +60,17 @@ android {
         buildConfig = true
         aidl = true
     }
+    androidResources {
+        localeFilters += listOf("es", "en", "pt", "fr", "de", "it", "ja", "ko")
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/*.version"
+            excludes += "META-INF/LICENSE*"
+            excludes += "META-INF/NOTICE*"
+            excludes += "kotlin/**"
+            excludes += "DebugProbesKt.bin"
         }
     }
 }
@@ -78,13 +86,9 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material.icons.extended)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
 
     debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
 }

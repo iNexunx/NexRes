@@ -59,7 +59,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runCatching { Shizuku.addRequestPermissionResultListener(permissionResultListener) }
         runCatching { Shizuku.addBinderReceivedListenerSticky(binderReceivedListener) }
         runCatching { Shizuku.addBinderDeadListener(binderDeadListener) }
-        viewModelScope.launch { repo.settingsFlow.collect { s -> _settings.value = s } }
         refreshPrivilegeStatus(silent = true)
         refreshDisplayState(silent = true)
     }
@@ -112,16 +111,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshDisplayState(silent = true)
     }
 
-    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repo.setThemeMode(mode) }
-    fun setAccentPalette(palette: AccentPalette) = viewModelScope.launch { repo.setAccentPalette(palette) }
-    fun setLanguage(language: AppLanguage) = viewModelScope.launch { repo.setLanguage(language) }
-    fun setLiquidGlass(enabled: Boolean) = viewModelScope.launch { repo.setLiquidGlass(enabled) }
-    fun setFontStyle(style: FontStyleOption) = viewModelScope.launch { repo.setFontStyle(style) }
-    fun saveProfile(name: String, width: Int, height: Int, density: Int) = viewModelScope.launch {
+    fun setThemeMode(mode: ThemeMode) { repo.setThemeMode(mode); _settings.value = repo.readSnapshot() }
+    fun setAccentPalette(palette: AccentPalette) { repo.setAccentPalette(palette); _settings.value = repo.readSnapshot() }
+    fun setLanguage(language: AppLanguage) { repo.setLanguage(language); _settings.value = repo.readSnapshot() }
+    fun setLiquidGlass(enabled: Boolean) { repo.setLiquidGlass(enabled); _settings.value = repo.readSnapshot() }
+    fun setFontStyle(style: FontStyleOption) { repo.setFontStyle(style); _settings.value = repo.readSnapshot() }
+    fun saveProfile(name: String, width: Int, height: Int, density: Int) {
         repo.saveProfile(name, width, height, density)
+        _settings.value = repo.readSnapshot()
         postMessage("PROFILE_SAVED")
     }
-    fun deleteProfile(id: String) = viewModelScope.launch { repo.deleteProfile(id) }
+    fun deleteProfile(id: String) {
+        repo.deleteProfile(id)
+        _settings.value = repo.readSnapshot()
+    }
     fun consumeMessage() { _uiState.update { it.copy(message = null) } }
     private fun postMessage(code: String, isError: Boolean = false) {
         _uiState.update { it.copy(message = UiMessage(code, isError)) }

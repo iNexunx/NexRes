@@ -6,25 +6,29 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,8 +42,8 @@ import nex.res.data.AppLanguage
 import nex.res.data.FontStyleOption
 import nex.res.data.PrivilegeStatus
 import nex.res.data.ThemeMode
+import nex.res.ui.AppIcons
 import nex.res.ui.GlassCard
-import nex.res.ui.InfoRow
 import nex.res.ui.PillButton
 import nex.res.ui.PillOutlinedButton
 import nex.res.ui.SectionTitle
@@ -57,7 +61,7 @@ import nex.res.ui.theme.PurplePrimary
 import nex.res.ui.theme.TealPrimary
 import nex.res.util.LocalAppStrings
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenSettings(
     themeMode: ThemeMode,
@@ -91,145 +95,174 @@ fun ScreenSettings(
             CyanPrimary to AccentPalette.CYAN
         )
     }
+    val accentName = when (accentPalette) {
+        AccentPalette.DYNAMIC -> s.accentDynamic
+        AccentPalette.COBALT -> "Cobalt"
+        AccentPalette.EMERALD -> "Emerald"
+        AccentPalette.PURPLE -> "Purple"
+        AccentPalette.AMBER -> "Amber"
+        AccentPalette.CRIMSON -> "Crimson"
+        AccentPalette.TEAL -> "Teal"
+        AccentPalette.PINK -> "Pink"
+        AccentPalette.LIME -> "Lime"
+        AccentPalette.INDIGO -> "Indigo"
+        AccentPalette.ORANGE -> "Orange"
+        AccentPalette.CYAN -> "Cyan"
+    }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item(key = "title") {
-            Text(s.navSettings, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
-        }
+        Text(s.navSettings, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
 
-        item(key = "theme") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(s.settingsTheme)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SegmentedPillOption(themeMode == ThemeMode.SYSTEM, s.themeSystem, { onThemeChange(ThemeMode.SYSTEM) })
-                        SegmentedPillOption(themeMode == ThemeMode.LIGHT, s.themeLight, { onThemeChange(ThemeMode.LIGHT) })
-                        SegmentedPillOption(themeMode == ThemeMode.DARK, s.themeDark, { onThemeChange(ThemeMode.DARK) })
-                        SegmentedPillOption(themeMode == ThemeMode.AMOLED, s.themeAmoled, { onThemeChange(ThemeMode.AMOLED) })
-                    }
+        // Theme: 4 chips in one row
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(s.settingsTheme)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SegmentedPillOption(themeMode == ThemeMode.SYSTEM, s.themeSystem, { onThemeChange(ThemeMode.SYSTEM) }, Modifier.weight(1f))
+                    SegmentedPillOption(themeMode == ThemeMode.LIGHT, s.themeLight, { onThemeChange(ThemeMode.LIGHT) }, Modifier.weight(1f))
+                    SegmentedPillOption(themeMode == ThemeMode.DARK, s.themeDark, { onThemeChange(ThemeMode.DARK) }, Modifier.weight(1f))
+                    SegmentedPillOption(themeMode == ThemeMode.AMOLED, s.themeAmoled, { onThemeChange(ThemeMode.AMOLED) }, Modifier.weight(1f))
                 }
             }
         }
 
-        item(key = "visual") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionTitle(s.settingsVisual)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(s.liquidGlass, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(s.liquidGlassDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                        Switch(checked = liquidGlass, onCheckedChange = onLiquidGlassChange)
-                    }
+        // LiquidGlass single row
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(s.liquidGlass, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.liquidGlassDesc, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                Switch(checked = liquidGlass, onCheckedChange = onLiquidGlassChange)
             }
         }
 
-        item(key = "accent") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Accent color: 2 rows of 6 compact 28dp circles, no labels, selected name in header
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(s.settingsAccent)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        accentOptions.forEach { (color, palette) ->
-                            val label = when (palette) {
-                                AccentPalette.DYNAMIC -> s.accentDynamic
-                                AccentPalette.COBALT -> "Cobalt"
-                                AccentPalette.EMERALD -> "Emerald"
-                                AccentPalette.PURPLE -> "Purple"
-                                AccentPalette.AMBER -> "Amber"
-                                AccentPalette.CRIMSON -> "Crimson"
-                                AccentPalette.TEAL -> "Teal"
-                                AccentPalette.PINK -> "Pink"
-                                AccentPalette.LIME -> "Lime"
-                                AccentPalette.INDIGO -> "Indigo"
-                                AccentPalette.ORANGE -> "Orange"
-                                AccentPalette.CYAN -> "Cyan"
-                            }
-                            AccentDot(color = color, label = label, selected = accentPalette == palette, onClick = { onAccentChange(palette) })
+                    Text(accentName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+                val rows = accentOptions.chunked(6)
+                rows.forEach { rowItems ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        rowItems.forEach { (color, palette) ->
+                            AccentDot(color = color, selected = accentPalette == palette, onClick = { onAccentChange(palette) })
                         }
                     }
                 }
             }
         }
 
-        item(key = "language") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Language + Font side by side dropdowns
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassCard(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionTitle(s.settingsLanguage)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppLanguage.entries.forEach { lang ->
-                            SegmentedPillOption(language == lang, lang.label, { onLanguageChange(lang) })
-                        }
-                    }
+                    CompactDropdown(
+                        value = language.label,
+                        options = AppLanguage.entries.map { it.label },
+                        onSelect = { idx -> onLanguageChange(AppLanguage.entries[idx]) }
+                    )
                 }
             }
-        }
-
-        item(key = "font") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassCard(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionTitle(s.settingsFont)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SegmentedPillOption(fontStyle == FontStyleOption.SYSTEM, s.fontSystem, { onFontStyleChange(FontStyleOption.SYSTEM) })
-                        SegmentedPillOption(fontStyle == FontStyleOption.SANS_SERIF, s.fontSans, { onFontStyleChange(FontStyleOption.SANS_SERIF) })
-                        SegmentedPillOption(fontStyle == FontStyleOption.SERIF, s.fontSerif, { onFontStyleChange(FontStyleOption.SERIF) })
-                        SegmentedPillOption(fontStyle == FontStyleOption.MONOSPACE, s.fontMono, { onFontStyleChange(FontStyleOption.MONOSPACE) })
-                        SegmentedPillOption(fontStyle == FontStyleOption.CURSIVE_DISPLAY, s.fontDisplay, { onFontStyleChange(FontStyleOption.CURSIVE_DISPLAY) })
-                    }
+                    val fontOptions = listOf(
+                        FontStyleOption.SYSTEM to s.fontSystem,
+                        FontStyleOption.SANS_SERIF to s.fontSans,
+                        FontStyleOption.SERIF to s.fontSerif,
+                        FontStyleOption.MONOSPACE to s.fontMono,
+                        FontStyleOption.CURSIVE_DISPLAY to s.fontDisplay
+                    )
+                    val currentFontLabel = fontOptions.firstOrNull { it.first == fontStyle }?.second ?: s.fontSystem
+                    CompactDropdown(
+                        value = currentFontLabel,
+                        options = fontOptions.map { it.second },
+                        onSelect = { idx -> onFontStyleChange(fontOptions[idx].first) }
+                    )
                 }
             }
         }
 
-        item(key = "privileges") {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(s.settingsPrivileges)
-                    val methodLabel = when (privilegeStatus) {
-                        PrivilegeStatus.ROOT -> s.methodRoot
-                        PrivilegeStatus.SHIZUKU -> s.methodShizuku
-                        PrivilegeStatus.NONE -> s.methodNone
-                        PrivilegeStatus.CHECKING -> s.statusChecking
-                    }
-                    InfoRow(s.activeMethod, methodLabel)
-                    Text(s.privilegeHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        PillOutlinedButton(text = s.recheckPermissions, onClick = onRecheck, modifier = Modifier.weight(1f))
-                        PillButton(text = s.grantPermission, onClick = onRequestPermission, modifier = Modifier.weight(1f), enabled = privilegeStatus != PrivilegeStatus.ROOT)
-                    }
+        // Privileges compact 2 lines + action buttons in row
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(s.settingsPrivileges)
+                val methodLabel = when (privilegeStatus) {
+                    PrivilegeStatus.ROOT -> s.methodRoot
+                    PrivilegeStatus.SHIZUKU -> s.methodShizuku
+                    PrivilegeStatus.NONE -> s.methodNone
+                    PrivilegeStatus.CHECKING -> s.statusChecking
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.activeMethod, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(methodLabel, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                }
+                Text(s.privilegeHint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    PillOutlinedButton(text = s.recheckPermissions, onClick = onRecheck, modifier = Modifier.weight(1f).height(36.dp), compact = true)
+                    PillButton(text = s.grantPermission, onClick = onRequestPermission, modifier = Modifier.weight(1f).height(36.dp), compact = true, enabled = privilegeStatus != PrivilegeStatus.ROOT)
                 }
             }
         }
-
-        item(key = "bottom") { Spacer(Modifier.height(8.dp)) }
     }
 }
 
 @Composable
-private fun AccentDot(color: Color?, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun AccentDot(color: Color?, selected: Boolean, onClick: () -> Unit) {
     val brush = if (color == null) Brush.sweepGradient(listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4))) else null
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 2.dp)) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .then(if (brush != null) Modifier.background(brush) else Modifier.background(color!!))
-                .border(
-                    width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                    shape = CircleShape
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .then(if (brush != null) Modifier.background(brush) else Modifier.background(color!!))
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+                shape = CircleShape
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactDropdown(value: String, options: List<String>, onSelect: (Int) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodySmall,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, true).fillMaxWidth().height(48.dp),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEachIndexed { index, option ->
+                DropdownMenuItem(
+                    text = { Text(option, maxLines = 1, style = MaterialTheme.typography.bodySmall) },
+                    onClick = { onSelect(index); expanded = false },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                 )
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            if (selected) {
-                Icon(Icons.Default.Check, contentDescription = label, tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
     }
 }

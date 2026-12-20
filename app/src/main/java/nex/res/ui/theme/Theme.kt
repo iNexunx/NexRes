@@ -42,39 +42,31 @@ private fun paletteSeed(p: AccentPalette): Color = when (p) {
     AccentPalette.CYAN -> CyanPrimary
 }
 
-private fun lightSchemeFor(p: AccentPalette): ColorScheme = lightColorScheme(
-    primary = paletteSeed(p),
-    secondary = when (p) {
-        AccentPalette.EMERALD -> EmeraldSecondary
-        AccentPalette.PURPLE -> PurpleSecondary
-        AccentPalette.AMBER -> AmberSecondary
-        AccentPalette.CRIMSON -> CrimsonSecondary
-        AccentPalette.TEAL -> TealSecondary
-        AccentPalette.PINK -> PinkSecondary
-        AccentPalette.LIME -> LimeSecondary
-        AccentPalette.INDIGO -> IndigoSecondary
-        AccentPalette.ORANGE -> OrangeSecondary
-        AccentPalette.CYAN -> CyanSecondary
-        else -> CobaltSecondary
-    }
-)
-
-private fun darkSchemeFor(p: AccentPalette): ColorScheme = darkColorScheme(
-    primary = paletteSeed(p),
-    secondary = when (p) {
-        AccentPalette.EMERALD -> EmeraldSecondary
-        AccentPalette.PURPLE -> PurpleSecondary
-        AccentPalette.AMBER -> AmberSecondary
-        AccentPalette.CRIMSON -> CrimsonSecondary
-        AccentPalette.TEAL -> TealSecondary
-        AccentPalette.PINK -> PinkSecondary
-        AccentPalette.LIME -> LimeSecondary
-        AccentPalette.INDIGO -> IndigoSecondary
-        AccentPalette.ORANGE -> OrangeSecondary
-        AccentPalette.CYAN -> CyanSecondary
-        else -> CobaltSecondary
-    }
-)
+private fun dynamicWithAmoled(base: ColorScheme, amoled: Boolean, accent: Color): ColorScheme {
+    if (!amoled) return base
+    val tint = accent
+    fun blend(a: Color, b: Color, t: Float) = Color(
+        red = a.red + (b.red - a.red) * t,
+        green = a.green + (b.green - a.green) * t,
+        blue = a.blue + (b.blue - a.blue) * t,
+        alpha = 1f
+    )
+    return base.copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceContainerLowest = blend(Color(0xFF0B0B0B), tint, 0.06f),
+        surfaceContainerLow = blend(Color(0xFF0B0B0B), tint, 0.06f),
+        surfaceContainer = blend(Color(0xFF101010), tint, 0.07f),
+        surfaceContainerHigh = blend(Color(0xFF141414), tint, 0.08f),
+        surfaceContainerHighest = blend(Color(0xFF181818), tint, 0.09f),
+        outline = blend(Color(0xFF3A3A3A), tint, 0.18f),
+        outlineVariant = blend(Color(0xFF242424), tint, 0.14f),
+        secondaryContainer = blend(Color(0xFF151515), tint, 0.14f),
+        onSecondaryContainer = base.onSecondaryContainer,
+        onBackground = Color(0xFFECECEC),
+        onSurface = Color(0xFFECECEC)
+    )
+}
 
 @Composable
 fun NxResTheme(
@@ -97,52 +89,27 @@ fun NxResTheme(
 
     val baseScheme: ColorScheme = when {
         effectivePalette == AccentPalette.DYNAMIC && supportsDynamic -> {
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val dyn = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dynamicWithAmoled(dyn, amoled, dyn.primary)
         }
-        dark -> darkSchemeFor(effectivePalette)
-        else -> lightSchemeFor(effectivePalette)
+        else -> TonalPaletteGenerator.schemeFromSeed(paletteSeed(effectivePalette), dark = dark, amoled = amoled)
     }
 
-    val scheme = when {
-        amoled -> baseScheme.copy(
-            background = AmoledBlack,
-            surface = AmoledSurface,
-            surfaceVariant = AmoledSurface2,
-            surfaceContainer = AmoledSurface,
-            surfaceContainerLow = AmoledSurface,
-            surfaceContainerLowest = AmoledBlack,
-            surfaceContainerHigh = AmoledSurface2,
-            surfaceContainerHighest = Color(0xFF1C1C1C),
-            onBackground = Color(0xFFECECEC),
-            onSurface = Color(0xFFECECEC),
-            outline = Color(0xFF2A2A2A),
-            outlineVariant = Color(0xFF222222)
-        )
-        dark -> baseScheme.copy(
-            background = if (effectivePalette == AccentPalette.DYNAMIC) baseScheme.background else DarkBackground,
-            surface = if (effectivePalette == AccentPalette.DYNAMIC) baseScheme.surface else DarkSurface
-        )
-        else -> baseScheme.copy(
-            background = if (effectivePalette == AccentPalette.DYNAMIC) baseScheme.background else LightBackground,
-            surface = if (effectivePalette == AccentPalette.DYNAMIC) baseScheme.surface else LightSurface
-        )
-    }
-
-    val accent = if (effectivePalette == AccentPalette.DYNAMIC && supportsDynamic) scheme.primary else paletteSeed(effectivePalette)
+    val accent = baseScheme.primary
 
     val cardContainer = when {
-        liquidGlass && amoled -> Color(0xCC0D0D0D)
-        liquidGlass && dark -> scheme.surface.copy(alpha = 0.62f)
-        liquidGlass -> scheme.surface.copy(alpha = 0.72f)
-        amoled -> AmoledSurface
-        else -> scheme.surface
+        liquidGlass && amoled -> blendColor(Color(0xFF0B0B0B), accent, 0.08f).copy(alpha = 0.82f)
+        liquidGlass && dark -> baseScheme.surfaceContainerLow.copy(alpha = 0.72f)
+        liquidGlass -> baseScheme.surfaceContainerLow.copy(alpha = 0.78f)
+        amoled -> baseScheme.surfaceContainerLow
+        else -> baseScheme.surfaceContainerLow
     }
     val cardBorder = when {
-        liquidGlass && amoled -> Color(0x33FFFFFF)
-        liquidGlass && dark -> Color(0x33FFFFFF)
-        liquidGlass -> Color(0x55FFFFFF)
-        amoled -> Color(0xFF242424)
-        else -> scheme.outlineVariant.copy(alpha = 0.6f)
+        liquidGlass && amoled -> blendColor(Color(0xFF3A3A3A), accent, 0.22f).copy(alpha = 0.75f)
+        liquidGlass && dark -> baseScheme.outline.copy(alpha = 0.45f)
+        liquidGlass -> baseScheme.outlineVariant.copy(alpha = 0.70f)
+        amoled -> baseScheme.outlineVariant
+        else -> baseScheme.outlineVariant.copy(alpha = 0.75f)
     }
 
     CompositionLocalProvider(
@@ -155,9 +122,16 @@ fun NxResTheme(
         )
     ) {
         MaterialTheme(
-            colorScheme = scheme,
+            colorScheme = baseScheme,
             typography = typographyFor(fontStyle),
             content = content
         )
     }
 }
+
+private fun blendColor(base: Color, accent: Color, t: Float): Color = Color(
+    red = base.red + (accent.red - base.red) * t,
+    green = base.green + (accent.green - base.green) * t,
+    blue = base.blue + (accent.blue - base.blue) * t,
+    alpha = 1f
+)
